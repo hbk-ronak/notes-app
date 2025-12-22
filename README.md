@@ -121,16 +121,29 @@ Recommended browsers:
 
 To deploy to a hosting service:
 
-1. Add your app icons (`icon-192.png` and `icon-512.png`)
-2. Update the `start_url` in `manifest.json` if needed
-3. Upload all files to your web host
-4. Ensure the server serves files over HTTPS (required for PWA)
+1. Add your app icons to `src/assets/icons/` (`icon-192.png` and `icon-512.png`)
+2. Upload all files to your web host
+3. Ensure the server serves files over HTTPS (required for PWA)
 
-Popular hosting options:
-- GitHub Pages
-- Netlify
-- Vercel
-- Cloudflare Pages
+### GitHub Pages
+
+The app uses relative paths and works on GitHub Pages out of the box:
+
+1. Push your code to a GitHub repository
+2. Go to Settings → Pages
+3. Select your branch (usually `main`)
+4. Click Save
+5. Visit `https://username.github.io/repository-name/`
+
+No configuration changes needed!
+
+### Other Hosting Options
+
+Works seamlessly on:
+- Netlify (drag & drop or Git deploy)
+- Vercel (automatic deployment)
+- Cloudflare Pages (Git integration)
+- Any static hosting service
 
 ## Development
 

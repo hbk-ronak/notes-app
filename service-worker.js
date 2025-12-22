@@ -1,10 +1,10 @@
 const CACHE_NAME = 'chat-note-taker-v1';
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/src/assets/css/styles.css',
-  '/src/assets/js/app.js',
-  '/manifest.json'
+  './',
+  './index.html',
+  './src/assets/css/styles.css',
+  './src/assets/js/app.js',
+  './manifest.json'
 ];
 
 // Install service worker and cache assets
