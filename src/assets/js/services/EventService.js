@@ -228,8 +228,8 @@ export class EventService {
                 throw new Error('Thread not found');
             }
             
-            this.stateService.set('selectedCategory', thread.category);
-            this.uiService.updateCategoryPills(thread.category);
+            this.stateService.set('selectedCategory', thread.tag);
+            this.uiService.updateCategoryPills(thread.tag);
             
             const messages = await this.databaseService.getMessages(threadId);
             
@@ -262,7 +262,7 @@ export class EventService {
         this.elements.chatInput.value = '';
         this.elements.chatInput.style.height = 'auto';
         
-        this.uiService.updateCategoryPills('Captured');
+        this.uiService.updateCategoryPills('captured');
         
         await this.loadSidebar();
         
@@ -288,7 +288,7 @@ export class EventService {
         
         const filtered = allThreads.filter(thread =>
             thread.title.toLowerCase().includes(term) ||
-            thread.category.toLowerCase().includes(term)
+            thread.tag.toLowerCase().includes(term)
         );
         
         this.uiService.renderThreads(filtered);
@@ -330,7 +330,7 @@ export class EventService {
         const pill = event.target.closest('.category-pill');
         if (!pill) return;
         
-        const category = pill.textContent.trim();
+        const category = pill.textContent.trim().toLowerCase();
         this.selectCategory(category);
     }
 
@@ -370,8 +370,8 @@ export class EventService {
         this.elements.chatArea.innerHTML = '';
         
         const starterMsg = {
-            content: CONFIG.CATEGORIES[category],
-            timestamp: Date.now()
+            text: CONFIG.CATEGORIES[category],
+            sentAt: Date.now()
         };
         this.uiService.displayMessage(starterMsg);
         

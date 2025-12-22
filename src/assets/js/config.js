@@ -6,7 +6,7 @@
 export const CONFIG = {
     DATABASE: {
         NAME: 'ChatNoteTakerDB',
-        VERSION: 1,
+        VERSION: 2,
         STORES: {
             THREADS: 'threads',
             MESSAGES: 'messages',
@@ -36,11 +36,11 @@ export const CONFIG = {
         }
     },
     CATEGORIES: {
-        Captured: "What did you capture?",
-        Blocked: "What's blocking you?",
-        Idea: "What's your idea?",
-        Daily: "How was your day?",
-        State: "What's your current state?"
+        captured: "What did you capture?",
+        blocked: "What's blocking you?",
+        idea: "What's your idea?",
+        daily: "How was your day?",
+        state: "What's your current state?"
     },
     VALIDATION: {
         MAX_TITLE_LENGTH: 200,

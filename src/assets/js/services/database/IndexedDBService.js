@@ -5,7 +5,7 @@
 
 import { IDatabaseService } from './IDatabaseService.js';
 import { CONFIG } from '../../config.js';
-import { generateId, escapeHtml } from '../../utils.js';
+import { Thread, Message } from '../../models/index.js';
 
 export class IndexedDBService extends IDatabaseService {
     constructor(stateService) {
@@ -34,15 +34,16 @@ export class IndexedDBService extends IDatabaseService {
                 // Threads store
                 if (!db.objectStoreNames.contains(CONFIG.DATABASE.STORES.THREADS)) {
                     const threadStore = db.createObjectStore(CONFIG.DATABASE.STORES.THREADS, { keyPath: 'id' });
-                    threadStore.createIndex('timestamp', 'timestamp', { unique: false });
-                    threadStore.createIndex('category', 'category', { unique: false });
+                    threadStore.createIndex('createdAt', 'createdAt', { unique: false });
+                    threadStore.createIndex('updatedAt', 'updatedAt', { unique: false });
+                    threadStore.createIndex('tag', 'tag', { unique: false });
                 }
                 
                 // Messages store
                 if (!db.objectStoreNames.contains(CONFIG.DATABASE.STORES.MESSAGES)) {
                     const messageStore = db.createObjectStore(CONFIG.DATABASE.STORES.MESSAGES, { keyPath: 'id' });
                     messageStore.createIndex('threadId', 'threadId', { unique: false });
-                    messageStore.createIndex('timestamp', 'timestamp', { unique: false });
+                    messageStore.createIndex('sentAt', 'sentAt', { unique: false });
                 }
                 
                 // App state store
@@ -80,26 +81,27 @@ export class IndexedDBService extends IDatabaseService {
     /**
      * Creates a new thread
      * @param {string} firstMessage - First message content
-     * @param {string} category - Thread category
+     * @param {string} tag - Thread tag
      * @returns {Promise<string>} Thread ID
      */
-    async createThread(firstMessage, category) {
+    async createThread(firstMessage, tag) {
         const db = this.stateService.get('db');
         if (!db) throw new Error('Database not initialized');
 
         const words = firstMessage.trim().split(/\s+/).slice(0, 5);
         const title = words.join(' ') + (words.length === 5 ? '...' : '');
         
-        const thread = {
-            id: generateId(),
+        const thread = new Thread({
             title: title,
-            category: category,
-            timestamp: Date.now(),
-            messageCount: 0
-        };
+            tag: tag.toLowerCase()
+        });
+        
+        if (!thread.isValid()) {
+            throw new Error('Invalid thread data');
+        }
         
         const tx = db.transaction([CONFIG.DATABASE.STORES.THREADS], 'readwrite');
-        await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).add(thread));
+        await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).add(thread.toJSON()));
         await this.promisifyTransaction(tx);
         
         return thread.id;
@@ -108,33 +110,37 @@ export class IndexedDBService extends IDatabaseService {
     /**
      * Adds message to thread
      * @param {string} threadId - Thread ID
-     * @param {string} content - Message content
-     * @returns {Promise<Object>} Created message
+     * @param {string} text - Message text
+     * @returns {Promise<Message>} Created message
      */
-    async addMessage(threadId, content) {
+    async addMessage(threadId, text) {
         const db = this.stateService.get('db');
         if (!db) throw new Error('Database not initialized');
 
-        const message = {
-            id: generateId(),
-            threadId: threadId,
-            content: content,
-            timestamp: Date.now()
-        };
+        const message = new Message({
+            text: text,
+            threadId: threadId
+        });
+        
+        if (!message.isValid()) {
+            throw new Error('Invalid message data');
+        }
         
         const tx = db.transaction([CONFIG.DATABASE.STORES.MESSAGES, CONFIG.DATABASE.STORES.THREADS], 'readwrite');
         
         // Add message
-        await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.MESSAGES).add(message));
+        await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.MESSAGES).add(message.toJSON()));
         
-        // Update thread message count
-        const thread = await this.promisifyRequest(
+        // Update thread message count and updatedAt
+        const threadData = await this.promisifyRequest(
             tx.objectStore(CONFIG.DATABASE.STORES.THREADS).get(threadId)
         );
         
-        if (thread) {
-            thread.messageCount = (thread.messageCount || 0) + 1;
-            await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).put(thread));
+        if (threadData) {
+            const thread = Thread.fromJSON(threadData);
+            thread.messageCount++;
+            thread.updatedAt = Date.now();
+            await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).put(thread.toJSON()));
         }
         
         await this.promisifyTransaction(tx);
@@ -144,7 +150,7 @@ export class IndexedDBService extends IDatabaseService {
     /**
      * Gets all messages for a thread
      * @param {string} threadId - Thread ID
-     * @returns {Promise<Array>} Messages
+     * @returns {Promise<Message[]>} Messages
      */
     async getMessages(threadId) {
         const db = this.stateService.get('db');
@@ -152,35 +158,39 @@ export class IndexedDBService extends IDatabaseService {
 
         const tx = db.transaction([CONFIG.DATABASE.STORES.MESSAGES], 'readonly');
         const index = tx.objectStore(CONFIG.DATABASE.STORES.MESSAGES).index('threadId');
-        return await this.promisifyRequest(index.getAll(threadId));
+        const data = await this.promisifyRequest(index.getAll(threadId));
+        return data.map(d => Message.fromJSON(d));
     }
 
     /**
-     * Gets all threads sorted by timestamp
-     * @returns {Promise<Array>} Threads
+     * Gets all threads sorted by updatedAt
+     * @returns {Promise<Thread[]>} Threads
      */
     async getThreads() {
         const db = this.stateService.get('db');
         if (!db) throw new Error('Database not initialized');
 
         const tx = db.transaction([CONFIG.DATABASE.STORES.THREADS], 'readonly');
-        const threads = await this.promisifyRequest(
+        const data = await this.promisifyRequest(
             tx.objectStore(CONFIG.DATABASE.STORES.THREADS).getAll()
         );
-        return threads.sort((a, b) => b.timestamp - a.timestamp);
+        return data
+            .map(d => Thread.fromJSON(d))
+            .sort((a, b) => b.updatedAt - a.updatedAt);
     }
 
     /**
      * Gets a single thread
      * @param {string} threadId - Thread ID
-     * @returns {Promise<Object|null>} Thread object
+     * @returns {Promise<Thread|null>} Thread object
      */
     async getThread(threadId) {
         const db = this.stateService.get('db');
         if (!db) throw new Error('Database not initialized');
 
         const tx = db.transaction([CONFIG.DATABASE.STORES.THREADS], 'readonly');
-        return await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).get(threadId));
+        const data = await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).get(threadId));
+        return data ? Thread.fromJSON(data) : null;
     }
 
     /**
@@ -194,14 +204,17 @@ export class IndexedDBService extends IDatabaseService {
         if (!db) throw new Error('Database not initialized');
 
         const tx = db.transaction([CONFIG.DATABASE.STORES.THREADS], 'readwrite');
-        const thread = await this.promisifyRequest(
+        const threadData = await this.promisifyRequest(
             tx.objectStore(CONFIG.DATABASE.STORES.THREADS).get(threadId)
         );
         
-        if (!thread) throw new Error('Thread not found');
+        if (!threadData) throw new Error('Thread not found');
         
+        const thread = Thread.fromJSON(threadData);
         thread.title = newTitle;
-        await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).put(thread));
+        thread.updatedAt = Date.now();
+        
+        await this.promisifyRequest(tx.objectStore(CONFIG.DATABASE.STORES.THREADS).put(thread.toJSON()));
         await this.promisifyTransaction(tx);
     }
 

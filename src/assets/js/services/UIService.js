@@ -50,8 +50,8 @@ export class UIService {
      * @param {Object|string} msg - Message object or string
      */
     displayMessage(msg) {
-        const content = typeof msg === 'string' ? msg : msg.content;
-        const timestamp = typeof msg === 'object' ? msg.timestamp : Date.now();
+        const content = typeof msg === 'string' ? msg : msg.text;
+        const timestamp = typeof msg === 'object' ? msg.sentAt : Date.now();
         
         const messageDiv = this.createElement('div', { className: 'message user' });
         const messageContent = this.createElement('div', { className: 'message-content' });
@@ -121,7 +121,7 @@ export class UIService {
         const metaDiv = this.createElement('div', { className: 'thread-meta' });
         const category = this.createElement('span', { 
             className: 'thread-category' 
-        }, thread.category);
+        }, thread.tag);
         const count = this.createElement('span', { 
             className: 'thread-count' 
         }, String(thread.messageCount || 0));
@@ -309,12 +309,12 @@ export class UIService {
 
     /**
      * Updates category pills active state
-     * @param {string} category - Selected category
+     * @param {string} category - Selected category (lowercase)
      */
     updateCategoryPills(category) {
         const pills = this.elements.categoryPills.querySelectorAll('.category-pill');
         pills.forEach(pill => {
-            const isActive = pill.textContent.trim() === category;
+            const isActive = pill.textContent.trim().toLowerCase() === category.toLowerCase();
             pill.classList.toggle('active', isActive);
             pill.setAttribute('aria-checked', isActive);
         });

@@ -5,7 +5,7 @@
 
 import { IDatabaseService } from './IDatabaseService.js';
 import { CONFIG } from '../../config.js';
-import { generateId } from '../../utils.js';
+import { Thread, Message } from '../../models/index.js';
 
 export class LocalStorageService extends IDatabaseService {
     constructor(stateService) {
@@ -49,42 +49,48 @@ export class LocalStorageService extends IDatabaseService {
         localStorage.setItem(this.storageKey, JSON.stringify(data));
     }
 
-    async createThread(firstMessage, category) {
+    async createThread(firstMessage, tag) {
         const data = this.getData();
         
         const words = firstMessage.trim().split(/\s+/).slice(0, 5);
         const title = words.join(' ') + (words.length === 5 ? '...' : '');
         
-        const thread = {
-            id: generateId(),
+        const thread = new Thread({
             title: title,
-            category: category,
-            timestamp: Date.now(),
-            messageCount: 0
-        };
+            tag: tag.toLowerCase()
+        });
         
-        data.threads.push(thread);
+        if (!thread.isValid()) {
+            throw new Error('Invalid thread data');
+        }
+        
+        data.threads.push(thread.toJSON());
         this.setData(data);
         
         return thread.id;
     }
 
-    async addMessage(threadId, content) {
+    async addMessage(threadId, text) {
         const data = this.getData();
         
-        const message = {
-            id: generateId(),
-            threadId: threadId,
-            content: content,
-            timestamp: Date.now()
-        };
+        const message = new Message({
+            text: text,
+            threadId: threadId
+        });
         
-        data.messages.push(message);
+        if (!message.isValid()) {
+            throw new Error('Invalid message data');
+        }
         
-        // Update thread message count
-        const thread = data.threads.find(t => t.id === threadId);
-        if (thread) {
-            thread.messageCount = (thread.messageCount || 0) + 1;
+        data.messages.push(message.toJSON());
+        
+        // Update thread message count and updatedAt
+        const threadData = data.threads.find(t => t.id === threadId);
+        if (threadData) {
+            const thread = Thread.fromJSON(threadData);
+            thread.messageCount++;
+            thread.updatedAt = Date.now();
+            Object.assign(threadData, thread.toJSON());
         }
         
         this.setData(data);
@@ -93,26 +99,35 @@ export class LocalStorageService extends IDatabaseService {
 
     async getMessages(threadId) {
         const data = this.getData();
-        return data.messages.filter(m => m.threadId === threadId);
+        return data.messages
+            .filter(m => m.threadId === threadId)
+            .map(m => Message.fromJSON(m));
     }
 
     async getThreads() {
         const data = this.getData();
-        return data.threads.sort((a, b) => b.timestamp - a.timestamp);
+        return data.threads
+            .map(t => Thread.fromJSON(t))
+            .sort((a, b) => b.updatedAt - a.updatedAt);
     }
 
     async getThread(threadId) {
         const data = this.getData();
-        return data.threads.find(t => t.id === threadId) || null;
+        const threadData = data.threads.find(t => t.id === threadId);
+        return threadData ? Thread.fromJSON(threadData) : null;
     }
 
     async updateThreadTitle(threadId, newTitle) {
         const data = this.getData();
-        const thread = data.threads.find(t => t.id === threadId);
+        const threadData = data.threads.find(t => t.id === threadId);
         
-        if (!thread) throw new Error('Thread not found');
+        if (!threadData) throw new Error('Thread not found');
         
+        const thread = Thread.fromJSON(threadData);
         thread.title = newTitle;
+        thread.updatedAt = Date.now();
+        
+        Object.assign(threadData, thread.toJSON());
         this.setData(data);
     }
 
