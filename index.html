@@ -25,47 +25,74 @@
     <link rel="stylesheet" href="./src/assets/css/styles.css">
 </head>
 <body>
-    <button class="menu-toggle" onclick="toggleSidebar()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <a href="#chatInput" class="skip-link">Skip to main content</a>
+    
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar menu" aria-expanded="false" aria-controls="sidebar">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M3 12h18M3 6h18M3 18h18"/>
         </svg>
     </button>
     
-    <div class="sidebar" id="sidebar">
-        <button class="new-chat" onclick="newChat()">New Chat</button>
-        <div id="threadList"></div>
-    </div>
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Thread list">
+        <button class="new-chat" onclick="newChat()" aria-label="Start a new chat">
+            <span aria-hidden="true">➕</span> New Chat
+        </button>
+        <div id="threadList" role="list" aria-label="Previous conversations"></div>
+    </aside>
     
-    <div class="main empty-state" id="mainContainer">
-        <div class="chat-area" id="chatArea"></div>
+    <main class="main empty-state" id="mainContainer">
+        <div class="chat-area" id="chatArea" role="log" aria-live="polite" aria-atomic="false"></div>
         
-        <div class="category-pills" id="categoryPills">
-            <button class="category-pill active" onclick="selectCategory('Captured', event)">Captured</button>
-            <button class="category-pill" onclick="selectCategory('Blocked', event)">Blocked</button>
-            <button class="category-pill" onclick="selectCategory('Idea', event)">Idea</button>
-            <button class="category-pill" onclick="selectCategory('Daily', event)">Daily</button>
-            <button class="category-pill" onclick="selectCategory('State', event)">State</button>
+        <div class="empty-state-content" id="emptyStateContent">
+            <div class="empty-state-illustration">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    <circle cx="9" cy="10" r="0.5" fill="currentColor"/>
+                    <circle cx="12" cy="10" r="0.5" fill="currentColor"/>
+                    <circle cx="15" cy="10" r="0.5" fill="currentColor"/>
+                </svg>
+            </div>
+            <h1 class="empty-state-title">Welcome to Chat Notes</h1>
+            <p class="empty-state-description">Capture your thoughts, organize by category</p>
+            <div class="empty-state-hint">
+                <span class="hint-icon">↓</span>
+                <span>Choose a category to start</span>
+            </div>
+        </div>
+        
+        <div class="category-pills" id="categoryPills" role="radiogroup" aria-label="Select note category">
+            <button class="category-pill active" onclick="selectCategory('Captured', event)" role="radio" aria-checked="true">Captured</button>
+            <button class="category-pill" onclick="selectCategory('Blocked', event)" role="radio" aria-checked="false">Blocked</button>
+            <button class="category-pill" onclick="selectCategory('Idea', event)" role="radio" aria-checked="false">Idea</button>
+            <button class="category-pill" onclick="selectCategory('Daily', event)" role="radio" aria-checked="false">Daily</button>
+            <button class="category-pill" onclick="selectCategory('State', event)" role="radio" aria-checked="false">State</button>
         </div>
         
         <div class="input-container">
-            <div class="input-wrapper">
-            <textarea 
-                class="chat-input" 
-                id="chatInput" 
-                placeholder="Type a message..."
-                rows="1"
-                onkeydown="handleKeyDown(event)"
-                oninput="autoResize(this)"
-                enterkeyhint="send"
-                inputmode="text"></textarea>
-                <button class="send-button" id="sendButton" onclick="sendMessage()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="input-wrapper" role="group" aria-label="Message input">
+                <label for="chatInput" class="sr-only">Type your message</label>
+                <textarea 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Type a message..."
+                    rows="1"
+                    onkeydown="handleKeyDown(event)"
+                    oninput="autoResize(this)"
+                    enterkeyhint="send"
+                    inputmode="text"
+                    aria-label="Message input"
+                    aria-multiline="true"></textarea>
+                <button class="send-button" id="sendButton" onclick="sendMessage()" aria-label="Send message">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
                     </svg>
                 </button>
             </div>
         </div>
-    </div>
+    </main>
+    
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
     
     <!-- JavaScript -->
     <script src="./src/assets/js/app.js"></script>

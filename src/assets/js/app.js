@@ -228,20 +228,30 @@ async function loadSidebar() {
     const threadList = document.getElementById('threadList');
     threadList.innerHTML = '';
     
+    if (threads.length === 0) {
+        threadList.innerHTML = '<div class="no-threads">No conversations yet</div>';
+        return;
+    }
+    
     threads.forEach(thread => {
         const threadEl = document.createElement('div');
         threadEl.className = 'thread' + (thread.id === currentThreadId ? ' active' : '');
+        threadEl.setAttribute('role', 'listitem');
         threadEl.innerHTML = `
             <span class="thread-title">${escapeHtml(thread.title)}</span>
+            <div class="thread-meta">
+                <span class="thread-category">${thread.category}</span>
+                <span class="thread-count">${thread.messageCount || 0}</span>
+            </div>
             <div class="thread-actions">
-                <button class="thread-action-btn" onclick="editThreadTitle('${thread.id}', event)" title="Edit">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <button class="thread-action-btn" onclick="editThreadTitle('${thread.id}', event)" title="Edit" aria-label="Edit thread">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                     </svg>
                 </button>
-                <button class="thread-action-btn" onclick="deleteThread('${thread.id}', event)" title="Delete">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <button class="thread-action-btn" onclick="deleteThread('${thread.id}', event)" title="Delete" aria-label="Delete thread">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                     </svg>
@@ -347,10 +357,13 @@ function selectCategory(category, event) {
     selectedCategory = category;
     starterMessage = CATEGORIES[category];
     
+    // Update ARIA states
     document.querySelectorAll('.category-pill').forEach(pill => {
         pill.classList.remove('active');
+        pill.setAttribute('aria-checked', 'false');
     });
     event.target.classList.add('active');
+    event.target.setAttribute('aria-checked', 'true');
     
     switchToThreadState();
     
@@ -370,6 +383,9 @@ function selectCategory(category, event) {
     setTimeout(() => {
         input.focus();
     }, 100);
+    
+    // Announce to screen readers
+    announceToScreenReader(`${category} category selected`);
 }
 
 function newChat() {
@@ -391,7 +407,34 @@ function newChat() {
 }
 
 function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.querySelector('.menu-toggle');
+    const isOpen = sidebar.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', isOpen);
+}
+
+// Toast notification system
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+// Screen reader announcements
+function announceToScreenReader(message) {
+    const announcement = document.createElement('div');
+    announcement.setAttribute('role', 'status');
+    announcement.setAttribute('aria-live', 'polite');
+    announcement.className = 'sr-only';
+    announcement.textContent = message;
+    document.body.appendChild(announcement);
+    setTimeout(() => announcement.remove(), 1000);
 }
 
 async function initialize() {
@@ -506,6 +549,58 @@ window.addEventListener('DOMContentLoaded', () => {
         inputWrapper.addEventListener('click', (e) => {
             if (e.target.classList.contains('input-wrapper')) {
                 document.getElementById('chatInput').focus();
+            }
+        });
+    }
+});
+
+// Enhanced keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+    // Escape to close sidebar on mobile
+    if (e.key === 'Escape') {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('open')) {
+            sidebar.classList.remove('open');
+            document.querySelector('.menu-toggle').setAttribute('aria-expanded', 'false');
+            announceToScreenReader('Sidebar closed');
+        }
+    }
+    
+    // Ctrl/Cmd + N for new chat
+    if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+        e.preventDefault();
+        newChat();
+        announceToScreenReader('New chat started');
+    }
+    
+    // Ctrl/Cmd + K to toggle sidebar
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        toggleSidebar();
+    }
+});
+
+// Arrow key navigation for category pills
+document.addEventListener('DOMContentLoaded', () => {
+    const categoryPills = document.getElementById('categoryPills');
+    if (categoryPills) {
+        categoryPills.addEventListener('keydown', (e) => {
+            const pills = Array.from(document.querySelectorAll('.category-pill'));
+            const currentIndex = pills.findIndex(p => p === document.activeElement);
+            
+            if (currentIndex === -1) return;
+            
+            let nextIndex;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextIndex = (currentIndex + 1) % pills.length;
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                nextIndex = (currentIndex - 1 + pills.length) % pills.length;
+            }
+            
+            if (nextIndex !== undefined) {
+                pills[nextIndex].focus();
             }
         });
     }
