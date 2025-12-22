@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chat-note-taker-v4';
+const CACHE_NAME = 'chat-note-taker-v6';
 const urlsToCache = [
   './',
   './index.html',
