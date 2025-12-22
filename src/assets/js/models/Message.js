@@ -16,6 +16,39 @@ export class Message {
         this.isEdited = data.isEdited || false;
         this.editedAt = data.editedAt || null;
         this.isDeleted = data.isDeleted || false;
+        
+        this._author = null;
+    }
+
+    /**
+     * Gets the author (lazy loaded)
+     * @param {Object} dbService - Database service to fetch user
+     * @returns {Promise<User|null>}
+     */
+    async getAuthor(dbService) {
+        if (!this._author && this.userId) {
+            this._author = await dbService.getUser(this.userId);
+        }
+        return this._author;
+    }
+
+    /**
+     * Sets the author user object (for caching)
+     * @param {User} user
+     */
+    setAuthor(user) {
+        if (user && user.id === this.userId) {
+            this._author = user;
+        }
+    }
+
+    /**
+     * Checks if user authored this message
+     * @param {string} userId
+     * @returns {boolean}
+     */
+    isAuthoredBy(userId) {
+        return this.userId === userId;
     }
 
     /**

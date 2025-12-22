@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chat-note-taker-v15';
+const CACHE_NAME = 'chat-note-taker-v16';
 const urlsToCache = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const urlsToCache = [
   './src/assets/js/config.js',
   './src/assets/js/utils.js',
   './src/assets/js/models/index.js',
+  './src/assets/js/models/User.js',
   './src/assets/js/models/Thread.js',
   './src/assets/js/models/Message.js',
   './src/assets/js/services/StateService.js',

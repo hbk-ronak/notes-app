@@ -10,12 +10,45 @@ export class Thread {
         this.id = data.id || generateId();
         this.title = data.title || '';
         this.tag = data.tag || 'captured';
+        this.userId = data.userId || null;
         this.createdAt = data.createdAt || Date.now();
         this.updatedAt = data.updatedAt || Date.now();
         this.messageCount = data.messageCount || 0;
-        this.userId = data.userId || null;
         this.isArchived = data.isArchived || false;
         this.isPinned = data.isPinned || false;
+        
+        this._owner = null;
+    }
+
+    /**
+     * Gets the owner (lazy loaded)
+     * @param {Object} dbService - Database service to fetch user
+     * @returns {Promise<User|null>}
+     */
+    async getOwner(dbService) {
+        if (!this._owner && this.userId) {
+            this._owner = await dbService.getUser(this.userId);
+        }
+        return this._owner;
+    }
+
+    /**
+     * Sets the owner user object (for caching)
+     * @param {User} user
+     */
+    setOwner(user) {
+        if (user && user.id === this.userId) {
+            this._owner = user;
+        }
+    }
+
+    /**
+     * Checks if user owns this thread
+     * @param {string} userId
+     * @returns {boolean}
+     */
+    isOwnedBy(userId) {
+        return this.userId === userId;
     }
 
     /**
