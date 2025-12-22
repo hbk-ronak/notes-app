@@ -92,6 +92,53 @@ body {
     transform: scale(0.98);
 }
 
+/* Search Bar */
+.search-container {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    color: #fff;
+    padding: 10px 12px 10px 40px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.search-input:focus {
+    border-color: #008080;
+    box-shadow: 0 0 0 2px rgba(0, 128, 128, 0.2);
+}
+
+.search-input::placeholder {
+    color: #666;
+}
+
+.search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+}
+
 .thread {
     padding: 14px 12px;
     border-radius: 6px;
@@ -826,6 +873,193 @@ body {
     .toast {
         min-width: 200px;
         font-size: 14px;
+    }
+}
+
+/* ==================== MODAL SYSTEM ==================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    z-index: 9998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    max-width: 90vw;
+    width: 400px;
+}
+
+.modal.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.modal-content {
+    background: #1a1a1a;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    border: 1px solid #2a2a2a;
+}
+
+.modal-content h2 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.modal-content p {
+    margin: 0 0 24px 0;
+    color: #999;
+    font-size: 14px;
+}
+
+.modal-input {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    margin-bottom: 24px;
+    outline: none;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.modal-input:focus {
+    border-color: #008080;
+    box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.modal-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    min-width: 80px;
+}
+
+.modal-btn-primary {
+    background: #008080;
+    color: #fff;
+}
+
+.modal-btn-primary:hover {
+    background: #006666;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 128, 128, 0.3);
+}
+
+.modal-btn-primary:active {
+    transform: translateY(0);
+}
+
+.modal-btn-secondary {
+    background: #2a2a2a;
+    color: #fff;
+}
+
+.modal-btn-secondary:hover {
+    background: #3a3a3a;
+}
+
+.modal-btn-danger {
+    background: #ff4444;
+    color: #fff;
+}
+
+.modal-btn-danger:hover {
+    background: #cc0000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 68, 68, 0.3);
+}
+
+.modal-btn-danger:active {
+    transform: translateY(0);
+}
+
+/* ==================== MARKDOWN SUPPORT ==================== */
+.message-text strong,
+.message-text b {
+    font-weight: 700;
+    color: #00CED1;
+}
+
+.message-text em,
+.message-text i {
+    font-style: italic;
+    color: #e0e0e0;
+}
+
+.message-text del,
+.message-text s {
+    text-decoration: line-through;
+    color: #888;
+    opacity: 0.8;
+}
+
+.message-text code {
+    background: rgba(0, 128, 128, 0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+    color: #00CED1;
+}
+
+/* Mobile Modal Adjustments */
+@media (max-width: 480px) {
+    .modal {
+        width: calc(100vw - 32px);
+    }
+    
+    .modal-content {
+        padding: 20px;
+    }
+    
+    .modal-content h2 {
+        font-size: 18px;
+    }
+    
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+    
+    .modal-btn {
+        width: 100%;
     }
 }
 

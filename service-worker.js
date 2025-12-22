@@ -1,9 +1,20 @@
-const CACHE_NAME = 'chat-note-taker-v9';
+const CACHE_NAME = 'chat-note-taker-v14';
 const urlsToCache = [
   './',
   './index.html',
   './src/assets/css/styles.css',
   './src/assets/js/app.js',
+  './src/assets/js/config.js',
+  './src/assets/js/utils.js',
+  './src/assets/js/services/StateService.js',
+  './src/assets/js/services/UIService.js',
+  './src/assets/js/services/EventService.js',
+  './src/assets/js/services/database/IDatabaseService.js',
+  './src/assets/js/services/database/IndexedDBService.js',
+  './src/assets/js/services/database/LocalStorageService.js',
+  './src/assets/js/services/database/FirebaseService.js',
+  './src/assets/js/services/database/DatabaseAdapter.js',
+  './src/assets/js/services/database/DatabaseFactory.js',
   './manifest.json',
   './src/assets/icons/icon-192.png',
   './src/assets/icons/icon-512.png'

@@ -37,6 +37,22 @@
         <button class="new-chat" onclick="newChat()" aria-label="Start a new chat">
             <span aria-hidden="true">➕</span> New Chat
         </button>
+        
+        <div class="search-container">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input 
+                type="search" 
+                id="searchInput" 
+                class="search-input" 
+                placeholder="Search conversations..."
+                aria-label="Search conversations"
+                oninput="filterThreads(this.value)"
+            />
+    </div>
+        
         <div id="threadList" role="list" aria-label="Previous conversations"></div>
     </aside>
     
@@ -94,8 +110,39 @@
     <!-- Toast Notifications -->
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
     
-    <!-- JavaScript -->
-    <script src="./src/assets/js/app.js"></script>
+    <!-- Custom Modals -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+    
+    <div class="modal" id="deleteModal" role="dialog" aria-labelledby="deleteModalTitle" aria-modal="true">
+        <div class="modal-content">
+            <h2 id="deleteModalTitle">Delete Thread?</h2>
+            <p id="deleteModalText">All messages will be permanently deleted.</p>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn modal-btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="editModal" role="dialog" aria-labelledby="editModalTitle" aria-modal="true">
+        <div class="modal-content">
+            <h2 id="editModalTitle">Edit Thread Title</h2>
+            <input 
+                type="text" 
+                id="editTitleInput" 
+                class="modal-input" 
+                placeholder="Enter new title..."
+                aria-label="Thread title"
+            />
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn modal-btn-primary" id="confirmEditBtn">Save</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript (ES Module) -->
+    <script type="module" src="./src/assets/js/app.js"></script>
 </body>
 </html>
 
