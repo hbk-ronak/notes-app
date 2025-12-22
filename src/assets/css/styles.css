@@ -1,0 +1,366 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100vh;
+    display: flex;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 260px;
+    background: #1a1a1a;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-right: 1px solid #2a2a2a;
+    transition: transform 0.3s ease;
+}
+
+.new-chat {
+    background: #008080;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.new-chat:hover {
+    background: #009999;
+}
+
+.thread {
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #aaa;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+}
+
+.thread:hover {
+    background: #2a2a2a;
+}
+
+.thread.active {
+    background: #2a2a2a;
+    color: #00CED1;
+}
+
+.thread-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.thread-actions {
+    display: none;
+    gap: 4px;
+}
+
+.thread:hover .thread-actions {
+    display: flex;
+}
+
+.thread-action-btn {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+.thread-action-btn:hover {
+    background: #333;
+    color: #aaa;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    position: relative;
+    min-width: 0;
+}
+
+.main.empty-state {
+    flex-direction: column;
+}
+
+.main.thread-state {
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.chat-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 100px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.main.thread-state .chat-area {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.input-container {
+    width: 100%;
+    max-width: 800px;
+    padding: 0 16px;
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: all 0.3s ease;
+}
+
+.main.empty-state .input-container {
+    position: static;
+    transform: none;
+}
+
+.input-wrapper {
+    display: flex;
+    gap: 12px;
+    background: #1a1a1a;
+    border-radius: 24px;
+    padding: 8px 8px 8px 20px;
+    border: 1px solid #2a2a2a;
+}
+
+.chat-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    padding: 8px 0;
+    resize: none;
+    font-family: inherit;
+    max-height: 200px;
+    background: transparent;
+    color: #fff;
+    min-width: 0;
+}
+
+.chat-input::placeholder {
+    color: #666;
+}
+
+.send-button {
+    background: #008080;
+    color: white;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+}
+
+.send-button:hover {
+    background: #009999;
+}
+
+.send-button:disabled {
+    background: #333;
+    cursor: not-allowed;
+}
+
+.message {
+    margin-bottom: 16px;
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message.assistant {
+    justify-content: flex-start;
+}
+
+.message-content {
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    max-width: 80%;
+}
+
+.message.user .message-content {
+    background: #008080;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.message.assistant .message-content {
+    background: #1a1a1a;
+    color: #00CED1;
+    border: 1px solid #2a2a2a;
+    border-bottom-left-radius: 4px;
+}
+
+.message-text {
+    margin-bottom: 4px;
+}
+
+.message-meta {
+    font-size: 11px;
+    opacity: 0.8;
+    margin-top: 4px;
+}
+
+.category-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.main.thread-state .category-pills {
+    display: none;
+}
+
+.category-pill {
+    padding: 6px 14px;
+    border-radius: 16px;
+    border: 1px solid #2a2a2a;
+    background: #1a1a1a;
+    color: #aaa;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.category-pill:hover {
+    background: #2a2a2a;
+    color: #00CED1;
+}
+
+.category-pill.active {
+    background: #008080;
+    color: white;
+    border-color: #008080;
+}
+
+.menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    background: #008080;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 999;
+        transform: translateX(-100%);
+    }
+    
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    
+    .menu-toggle {
+        display: flex;
+    }
+    
+    .main {
+        padding: 60px 8px 16px 8px;
+    }
+    
+    .chat-area {
+        padding: 8px;
+        bottom: 80px;
+    }
+    
+    .input-container {
+        padding: 0 8px;
+    }
+    
+    .input-wrapper {
+        padding: 6px 6px 6px 16px;
+    }
+    
+    .chat-input {
+        font-size: 14px;
+    }
+    
+    .message-content {
+        max-width: 85%;
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        width: 80%;
+    }
+    
+    .input-wrapper {
+        border-radius: 20px;
+    }
+    
+    .send-button {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .message-content {
+        max-width: 90%;
+        font-size: 14px;
+    }
+}
+

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chat Note Taker - A simple categorized note-taking app">
+    <meta name="theme-color" content="#008080">
+    <title>Chat Note Taker</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/src/assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/src/assets/icons/icon-192.png">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/src/assets/css/styles.css">
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+    </button>
+    
+    <div class="sidebar" id="sidebar">
+        <button class="new-chat" onclick="newChat()">New Chat</button>
+        <div id="threadList"></div>
+    </div>
+    
+    <div class="main empty-state" id="mainContainer">
+        <div class="chat-area" id="chatArea"></div>
+        
+        <div class="category-pills" id="categoryPills">
+            <button class="category-pill active" onclick="selectCategory('Captured')">Captured</button>
+            <button class="category-pill" onclick="selectCategory('Blocked')">Blocked</button>
+            <button class="category-pill" onclick="selectCategory('Idea')">Idea</button>
+            <button class="category-pill" onclick="selectCategory('Daily')">Daily</button>
+            <button class="category-pill" onclick="selectCategory('State')">State</button>
+        </div>
+        
+        <div class="input-container">
+            <div class="input-wrapper">
+                <textarea 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Type a message..."
+                    rows="1"
+                    onkeydown="handleKeyDown(event)"
+                    oninput="autoResize(this)"
+                    autofocus></textarea>
+                <button class="send-button" id="sendButton" onclick="sendMessage()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="/src/assets/js/app.js"></script>
+</body>
+</html>
+
