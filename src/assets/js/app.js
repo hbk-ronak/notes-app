@@ -135,9 +135,18 @@ function handleKeyDown(event) {
 
 async function sendMessage() {
     const input = document.getElementById('chatInput');
+    const sendButton = document.getElementById('sendButton');
     const message = input.value.trim();
     
     if (!message) return;
+    
+    // Disable button during send
+    sendButton.disabled = true;
+    
+    // Add haptic feedback on mobile
+    if ('vibrate' in navigator) {
+        navigator.vibrate(10);
+    }
     
     try {
         const isNewThread = !currentThreadId;
@@ -158,6 +167,7 @@ async function sendMessage() {
         
         input.value = '';
         input.style.height = 'auto';
+        input.focus();  // Re-focus for continuous typing
         
         starterMessage = null;
         
@@ -168,6 +178,8 @@ async function sendMessage() {
         }
     } catch (error) {
         console.error('Error sending message:', error);
+    } finally {
+        sendButton.disabled = false;
     }
 }
 
@@ -186,7 +198,14 @@ function displayMessage(msg) {
         </div>
     `;
     chatArea.appendChild(userMessage);
-    chatArea.scrollTop = chatArea.scrollHeight;
+    
+    // Improved scroll - use smooth scrolling with delay for better UX
+    requestAnimationFrame(() => {
+        chatArea.scrollTo({
+            top: chatArea.scrollHeight,
+            behavior: 'smooth'
+        });
+    });
 }
 
 function formatTime(timestamp) {
@@ -215,13 +234,13 @@ async function loadSidebar() {
         threadEl.innerHTML = `
             <span class="thread-title">${escapeHtml(thread.title)}</span>
             <div class="thread-actions">
-                <button class="thread-action-btn" onclick="editThreadTitle('${thread.id}')" title="Edit">
+                <button class="thread-action-btn" onclick="editThreadTitle('${thread.id}', event)" title="Edit">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                     </svg>
                 </button>
-                <button class="thread-action-btn" onclick="deleteThread('${thread.id}')" title="Delete">
+                <button class="thread-action-btn" onclick="deleteThread('${thread.id}', event)" title="Delete">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -263,7 +282,7 @@ async function loadThread(threadId) {
     }
 }
 
-async function deleteThread(threadId) {
+async function deleteThread(threadId, event) {
     event.stopPropagation();
     
     const tx = db.transaction(['threads'], 'readonly');
@@ -293,7 +312,7 @@ async function deleteThread(threadId) {
     await loadSidebar();
 }
 
-async function editThreadTitle(threadId) {
+async function editThreadTitle(threadId, event) {
     event.stopPropagation();
     
     const tx = db.transaction(['threads'], 'readonly');
@@ -324,7 +343,7 @@ function switchToThreadState() {
     main.className = 'main thread-state';
 }
 
-function selectCategory(category) {
+function selectCategory(category, event) {
     selectedCategory = category;
     starterMessage = CATEGORIES[category];
     
@@ -346,7 +365,11 @@ function selectCategory(category) {
     
     const input = document.getElementById('chatInput');
     input.value = '';
-    input.focus();
+    
+    // Better focus with delay to ensure keyboard shows
+    setTimeout(() => {
+        input.focus();
+    }, 100);
 }
 
 function newChat() {
@@ -388,6 +411,11 @@ async function initialize() {
         } else {
             switchToEmptyState();
         }
+        
+        // Add smart focus - only on desktop or when user expects it
+        if (window.innerWidth > 768) {
+            document.getElementById('chatInput').focus();
+        }
     } catch (error) {
         console.error('Initialization error:', error);
         switchToEmptyState();
@@ -406,6 +434,19 @@ document.addEventListener('click', function(event) {
     }
 });
 
+// PWA Install Prompt Handling
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Optionally show a custom install button here
+});
+
+window.addEventListener('appinstalled', () => {
+    console.log('PWA installed successfully');
+    deferredPrompt = null;
+});
+
 // Register service worker for PWA
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -414,6 +455,61 @@ if ('serviceWorker' in navigator) {
             .catch(err => console.log('Service Worker registration failed:', err));
     });
 }
+
+// Handle virtual keyboard visibility for better mobile UX
+if ('visualViewport' in window) {
+    const viewport = window.visualViewport;
+    const inputContainer = document.getElementById('mainContainer');
+    
+    function handleViewportChange() {
+        const viewportHeight = viewport.height;
+        const windowHeight = window.innerHeight;
+        const keyboardHeight = windowHeight - viewportHeight;
+        
+        if (keyboardHeight > 100) {
+            // Keyboard is open
+            inputContainer.style.paddingBottom = `${keyboardHeight}px`;
+        } else {
+            // Keyboard is closed
+            inputContainer.style.paddingBottom = '';
+        }
+    }
+    
+    viewport.addEventListener('resize', handleViewportChange);
+    viewport.addEventListener('scroll', handleViewportChange);
+}
+
+// Fallback for older browsers - handle window resize
+let lastHeight = window.innerHeight;
+window.addEventListener('resize', () => {
+    const currentHeight = window.innerHeight;
+    const diff = lastHeight - currentHeight;
+    
+    // Keyboard likely opened (screen got shorter)
+    if (diff > 150 && window.innerWidth <= 768) {
+        const chatArea = document.getElementById('chatArea');
+        setTimeout(() => {
+            chatArea.scrollTo({
+                top: chatArea.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 300);
+    }
+    
+    lastHeight = currentHeight;
+});
+
+// Make input wrapper clickable to focus textarea
+window.addEventListener('DOMContentLoaded', () => {
+    const inputWrapper = document.querySelector('.input-wrapper');
+    if (inputWrapper) {
+        inputWrapper.addEventListener('click', (e) => {
+            if (e.target.classList.contains('input-wrapper')) {
+                document.getElementById('chatInput').focus();
+            }
+        });
+    }
+});
 
 initialize();
 

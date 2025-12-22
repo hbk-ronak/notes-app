@@ -1,14 +1,17 @@
-const CACHE_NAME = 'chat-note-taker-v6';
+const CACHE_NAME = 'chat-note-taker-v8';
 const urlsToCache = [
   './',
   './index.html',
   './src/assets/css/styles.css',
   './src/assets/js/app.js',
-  './manifest.json'
+  './manifest.json',
+  './src/assets/icons/icon-192.png',
+  './src/assets/icons/icon-512.png'
 ];
 
 // Install service worker and cache assets
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
@@ -27,7 +30,12 @@ self.addEventListener('fetch', (event) => {
         if (response) {
           return response;
         }
-        return fetch(event.request);
+        return fetch(event.request).catch(() => {
+          // Return a fallback for navigation requests
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+        });
       }
     )
   );
@@ -35,16 +43,18 @@ self.addEventListener('fetch', (event) => {
 
 // Update service worker
 self.addEventListener('activate', (event) => {
-  const cacheWhitelist = [CACHE_NAME];
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheWhitelist.indexOf(cacheName) === -1) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
+    clients.claim().then(() => {
+      const cacheWhitelist = [CACHE_NAME];
+      return caches.keys().then((cacheNames) => {
+        return Promise.all(
+          cacheNames.map((cacheName) => {
+            if (cacheWhitelist.indexOf(cacheName) === -1) {
+              return caches.delete(cacheName);
+            }
+          })
+        );
+      });
     })
   );
 });

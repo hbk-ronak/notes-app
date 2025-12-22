@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="description" content="Chat Note Taker - A simple categorized note-taking app">
     <meta name="theme-color" content="#008080">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chat Notes">
     <title>Chat Note Taker</title>
     
     <!-- PWA Manifest -->
@@ -16,6 +17,9 @@
     <!-- Icons -->
     <link rel="icon" type="image/png" sizes="192x192" href="./src/assets/icons/icon-192.png">
     <link rel="apple-touch-icon" href="./src/assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./src/assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="./src/assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="./src/assets/icons/icon-192.png">
     
     <!-- Stylesheet -->
     <link rel="stylesheet" href="./src/assets/css/styles.css">
@@ -36,23 +40,24 @@
         <div class="chat-area" id="chatArea"></div>
         
         <div class="category-pills" id="categoryPills">
-            <button class="category-pill active" onclick="selectCategory('Captured')">Captured</button>
-            <button class="category-pill" onclick="selectCategory('Blocked')">Blocked</button>
-            <button class="category-pill" onclick="selectCategory('Idea')">Idea</button>
-            <button class="category-pill" onclick="selectCategory('Daily')">Daily</button>
-            <button class="category-pill" onclick="selectCategory('State')">State</button>
+            <button class="category-pill active" onclick="selectCategory('Captured', event)">Captured</button>
+            <button class="category-pill" onclick="selectCategory('Blocked', event)">Blocked</button>
+            <button class="category-pill" onclick="selectCategory('Idea', event)">Idea</button>
+            <button class="category-pill" onclick="selectCategory('Daily', event)">Daily</button>
+            <button class="category-pill" onclick="selectCategory('State', event)">State</button>
         </div>
         
         <div class="input-container">
             <div class="input-wrapper">
-                <textarea 
-                    class="chat-input" 
-                    id="chatInput" 
-                    placeholder="Type a message..."
-                    rows="1"
-                    onkeydown="handleKeyDown(event)"
-                    oninput="autoResize(this)"
-                    autofocus></textarea>
+            <textarea 
+                class="chat-input" 
+                id="chatInput" 
+                placeholder="Type a message..."
+                rows="1"
+                onkeydown="handleKeyDown(event)"
+                oninput="autoResize(this)"
+                enterkeyhint="send"
+                inputmode="text"></textarea>
                 <button class="send-button" id="sendButton" onclick="sendMessage()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
