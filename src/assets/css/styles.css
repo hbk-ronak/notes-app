@@ -419,8 +419,8 @@ body {
 .menu-toggle {
     display: none;
     position: fixed;
-    top: 16px;
-    left: 16px;
+    top: calc(16px + env(safe-area-inset-top));
+    left: calc(16px + env(safe-area-inset-left));
     background: #008080;
     color: white;
     border: none;

@@ -27,6 +27,7 @@ function cacheElements() {
         chatInput: document.getElementById('chatInput'),
         sendButton: document.getElementById('sendButton'),
         inputWrapper: document.querySelector('.input-wrapper'),
+        inputContainer: document.querySelector('.input-container'),
         
         // Navigation
         menuToggle: document.querySelector('.menu-toggle'),

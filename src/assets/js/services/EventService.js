@@ -533,45 +533,26 @@ export class EventService {
      * Initializes keyboard visibility handling
      */
     initializeKeyboardHandling() {
-        // Visual Viewport API
-        if ('visualViewport' in window) {
-            const viewport = window.visualViewport;
-            
-            const handleViewportChange = () => {
-                const viewportHeight = viewport.height;
-                const windowHeight = window.innerHeight;
-                const keyboardHeight = windowHeight - viewportHeight;
-                
-                if (keyboardHeight > (CONFIG.UI.THRESHOLDS?.KEYBOARD_HEIGHT || 100)) {
-                    this.elements.mainContainer.style.paddingBottom = `${keyboardHeight}px`;
-                } else {
-                    this.elements.mainContainer.style.paddingBottom = '';
-                }
-            };
-            
-            this.addHandler(viewport, 'resize', handleViewportChange);
-            this.addHandler(viewport, 'scroll', handleViewportChange);
-        }
-        
-        // Fallback for older browsers
-        const handleResize = () => {
-            const currentHeight = window.innerHeight;
-            const lastHeight = this.stateService.get('lastHeight');
-            const diff = lastHeight - currentHeight;
-            
-            if (diff > (CONFIG.UI.THRESHOLDS?.KEYBOARD_DETECTION || 150) && isMobile()) {
-                setTimeout(() => {
-                    this.elements.chatArea.scrollTo({
-                        top: this.elements.chatArea.scrollHeight,
-                        behavior: 'smooth'
-                    });
-                }, CONFIG.UI.TIMEOUTS.SCROLL_DELAY || 300);
+        if (!('visualViewport' in window)) return;
+
+        const viewport = window.visualViewport;
+        const { inputContainer, chatArea } = this.elements;
+
+        const handleViewportChange = () => {
+            // keyboard height = how much the visual viewport has been pushed up
+            const keyboardHeight = window.innerHeight - viewport.offsetTop - viewport.height;
+
+            if (keyboardHeight > 0 && inputContainer) {
+                inputContainer.style.bottom = `${keyboardHeight + 24}px`;
+            } else if (inputContainer) {
+                inputContainer.style.bottom = '';
             }
-            
-            this.stateService.set('lastHeight', currentHeight);
+
+            chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
         };
-        
-        this.addHandler(window, 'resize', handleResize);
+
+        this.addHandler(viewport, 'resize', handleViewportChange);
+        this.addHandler(viewport, 'scroll', handleViewportChange);
     }
 
     /**
