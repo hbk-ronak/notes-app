@@ -290,7 +290,6 @@ body {
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    padding-bottom: env(safe-area-inset-bottom);
 }
 
 .chat-area {
@@ -300,10 +299,12 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    /* Anchor messages to the bottom — new messages appear at bottom, old ones scroll up */
+    justify-content: flex-end;
     min-height: 0;
 }
 
-/* In empty state, center the empty-state-content within the scrollable area */
+/* In empty state, center the content vertically */
 .main.empty-state .chat-area {
     justify-content: center;
 }
@@ -425,14 +426,13 @@ body {
     background: #008080;
     color: white;
     border-color: #008080;
-    transform: scale(1.05);
     box-shadow: 0 4px 12px rgba(0, 128, 128, 0.3);
 }
 
 /* ==================== INPUT AREA ==================== */
 
 .input-container {
-    padding: 8px 16px 12px;
+    padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
     width: 100%;
 }
 
@@ -531,8 +531,8 @@ body {
     width: 100%;
     max-width: 800px;
     display: flex;
-    animation: messageSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-origin: bottom right;
+    animation: messageSlideIn 0.25s ease-out;
+    will-change: opacity, transform;
 }
 
 .message.user {
@@ -813,8 +813,8 @@ body {
 }
 
 @keyframes messageSlideIn {
-    from { opacity: 0; transform: translateY(10px) scale(0.95); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes pulse {
@@ -860,13 +860,9 @@ body {
         display: flex;
     }
 
-    /* Reserve space at the top for the hamburger button */
-    .main {
-        padding-top: calc(64px + env(safe-area-inset-top));
-    }
-
     .chat-area {
-        padding: 12px;
+        /* Top padding clears the fixed hamburger button + safe area */
+        padding: calc(72px + env(safe-area-inset-top)) 12px 12px;
     }
 
     .input-container {
