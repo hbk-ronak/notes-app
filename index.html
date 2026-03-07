@@ -57,25 +57,25 @@
     </aside>
     
     <main class="main empty-state" id="mainContainer">
-        <div class="chat-area" id="chatArea" role="log" aria-live="polite" aria-atomic="false"></div>
-        
-        <div class="empty-state-content" id="emptyStateContent">
-            <div class="empty-state-illustration">
-                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                    <circle cx="9" cy="10" r="0.5" fill="currentColor"/>
-                    <circle cx="12" cy="10" r="0.5" fill="currentColor"/>
-                    <circle cx="15" cy="10" r="0.5" fill="currentColor"/>
-                </svg>
-            </div>
-            <h1 class="empty-state-title">Welcome to Chat Notes</h1>
-            <p class="empty-state-description">Capture your thoughts, organize by category</p>
-            <div class="empty-state-hint">
-                <span class="hint-icon">↓</span>
-                <span>Choose a category to start</span>
+        <div class="chat-area" id="chatArea" role="log" aria-live="polite" aria-atomic="false">
+            <div class="empty-state-content" id="emptyStateContent">
+                <div class="empty-state-illustration">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        <circle cx="9" cy="10" r="0.5" fill="currentColor"/>
+                        <circle cx="12" cy="10" r="0.5" fill="currentColor"/>
+                        <circle cx="15" cy="10" r="0.5" fill="currentColor"/>
+                    </svg>
+                </div>
+                <h1 class="empty-state-title">Welcome to Chat Notes</h1>
+                <p class="empty-state-description">Capture your thoughts, organize by category</p>
+                <div class="empty-state-hint">
+                    <span class="hint-icon">↓</span>
+                    <span>Choose a category to start</span>
+                </div>
             </div>
         </div>
-        
+
         <div class="category-pills" id="categoryPills" role="radiogroup" aria-label="Select note category">
             <button class="category-pill active" role="radio" aria-checked="true">Captured</button>
             <button class="category-pill" role="radio" aria-checked="false">Blocked</button>
@@ -83,22 +83,20 @@
             <button class="category-pill" role="radio" aria-checked="false">Daily</button>
             <button class="category-pill" role="radio" aria-checked="false">State</button>
         </div>
-        
+
         <div class="input-container">
             <div class="input-wrapper" role="group" aria-label="Message input">
                 <label for="chatInput" class="sr-only">Type your message</label>
-                <textarea 
-                    class="chat-input" 
-                    id="chatInput" 
+                <textarea
+                    class="chat-input"
+                    id="chatInput"
                     placeholder="Type a message..."
                     rows="1"
-                    onkeydown="handleKeyDown(event)"
-                    oninput="autoResize(this)"
                     enterkeyhint="send"
                     inputmode="text"
                     aria-label="Message input"
                     aria-multiline="true"></textarea>
-                <button class="send-button" id="sendButton" onclick="sendMessage()" aria-label="Send message">
+                <button class="send-button" id="sendButton" aria-label="Send message">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
                     </svg>

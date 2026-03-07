@@ -72,8 +72,6 @@ export class EventService {
             this.stateService.set('deferredPrompt', null);
         });
         
-        // Keyboard visibility handling
-        this.initializeKeyboardHandling();
     }
 
     /**
@@ -234,8 +232,8 @@ export class EventService {
             const messages = await this.databaseService.getMessages(threadId);
             
             this.uiService.switchToThreadState();
-            this.elements.chatArea.innerHTML = '';
-            
+            this.elements.chatArea.querySelectorAll('.message').forEach(m => m.remove());
+
             messages.forEach(msg => this.uiService.displayMessage(msg));
             
             await this.loadSidebar();
@@ -366,8 +364,8 @@ export class EventService {
         
         this.uiService.updateCategoryPills(category);
         this.uiService.switchToThreadState();
-        
-        this.elements.chatArea.innerHTML = '';
+
+        this.elements.chatArea.querySelectorAll('.message').forEach(m => m.remove());
         
         const starterMsg = {
             text: CONFIG.CATEGORIES[category],
@@ -527,32 +525,6 @@ export class EventService {
     handleInstallPrompt(event) {
         event.preventDefault();
         this.stateService.set('deferredPrompt', event);
-    }
-
-    /**
-     * Initializes keyboard visibility handling
-     */
-    initializeKeyboardHandling() {
-        if (!('visualViewport' in window)) return;
-
-        const viewport = window.visualViewport;
-        const { inputContainer, chatArea } = this.elements;
-
-        const handleViewportChange = () => {
-            // keyboard height = how much the visual viewport has been pushed up
-            const keyboardHeight = window.innerHeight - viewport.offsetTop - viewport.height;
-
-            if (keyboardHeight > 0 && inputContainer) {
-                inputContainer.style.bottom = `${keyboardHeight + 24}px`;
-            } else if (inputContainer) {
-                inputContainer.style.bottom = '';
-            }
-
-            chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
-        };
-
-        this.addHandler(viewport, 'resize', handleViewportChange);
-        this.addHandler(viewport, 'scroll', handleViewportChange);
     }
 
     /**

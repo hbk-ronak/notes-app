@@ -277,7 +277,11 @@ export class UIService {
     switchToEmptyState() {
         this.elements.mainContainer.classList.add('empty-state');
         this.elements.mainContainer.classList.remove('thread-state');
-        this.elements.chatArea.innerHTML = '';
+        // Remove only message nodes, preserve the empty-state-content element
+        const messages = this.elements.chatArea.querySelectorAll('.message');
+        messages.forEach(m => m.remove());
+        const emptyState = document.getElementById('emptyStateContent');
+        if (emptyState) emptyState.style.display = '';
     }
 
     /**
@@ -286,6 +290,8 @@ export class UIService {
     switchToThreadState() {
         this.elements.mainContainer.classList.remove('empty-state');
         this.elements.mainContainer.classList.add('thread-state');
+        const emptyState = document.getElementById('emptyStateContent');
+        if (emptyState) emptyState.style.display = 'none';
     }
 
     /**
