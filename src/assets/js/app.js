@@ -22,21 +22,21 @@ function cacheElements() {
         mainContainer: document.getElementById('mainContainer'),
         sidebar: document.getElementById('sidebar'),
         chatArea: document.getElementById('chatArea'),
-        
+
         // Input elements
         chatInput: document.getElementById('chatInput'),
         sendButton: document.getElementById('sendButton'),
         inputWrapper: document.querySelector('.input-wrapper'),
-        
+
         // Navigation
-        menuToggle: document.querySelector('.menu-toggle'),
-        newChatBtn: document.querySelector('.new-chat'),
+        menuToggle: document.getElementById('menuToggle'),
+        newChatBtn: document.getElementById('newChatBtn'),
         searchInput: document.getElementById('searchInput'),
-        
+
         // Lists
         threadList: document.getElementById('threadList'),
         categoryPills: document.getElementById('categoryPills'),
-        
+
         // Modals
         modalOverlay: document.getElementById('modalOverlay'),
         deleteModal: document.getElementById('deleteModal'),
@@ -44,7 +44,7 @@ function cacheElements() {
         confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
         confirmEditBtn: document.getElementById('confirmEditBtn'),
         editTitleInput: document.getElementById('editTitleInput'),
-        
+
         // Notifications
         toastContainer: document.getElementById('toastContainer')
     };

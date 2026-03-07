@@ -37,6 +37,36 @@ export function formatTime(timestamp) {
 }
 
 /**
+ * Formats a Date object for a date separator label.
+ * Returns "Today", "Yesterday", or a locale date string.
+ * @param {Date} date
+ * @returns {string}
+ */
+export function formatDateSeparator(date) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    if (target.getTime() === today.getTime()) return 'Today';
+    if (target.getTime() === yesterday.getTime()) return 'Yesterday';
+    return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+/**
+ * Returns true if two Date objects fall on the same calendar day.
+ * @param {Date} a
+ * @param {Date} b
+ * @returns {boolean}
+ */
+export function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear()
+        && a.getMonth() === b.getMonth()
+        && a.getDate() === b.getDate();
+}
+
+/**
  * Checks if viewport is mobile
  * @returns {boolean}
  */

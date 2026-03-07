@@ -13,7 +13,13 @@ html {
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    height: 100dvh;
+    /*
+     * Do NOT use height: 100dvh on body.
+     * On Chrome Android, 100dvh == layout viewport which does NOT shrink with keyboard.
+     * The OS pans the entire page up, orphaning fixed elements and shifting the canvas.
+     * Instead, the app shell uses position:fixed so it is always sized to the visual viewport.
+     */
+    height: 100%;
     display: flex;
     background: #000;
     color: #fff;
@@ -52,6 +58,22 @@ body {
     top: 0;
 }
 
+/* ==================== SIDEBAR BACKDROP ==================== */
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-backdrop.visible {
+    opacity: 1;
+}
+
 /* ==================== SIDEBAR ==================== */
 
 .sidebar {
@@ -60,6 +82,7 @@ body {
     padding: 16px;
     padding-top: 80px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -79,19 +102,13 @@ body {
     font-weight: 600;
     letter-spacing: 0.3px;
     box-shadow: 0 2px 8px rgba(0, 128, 128, 0.3);
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: box-shadow 0.2s ease, background 0.15s ease;
     min-height: 44px;
     touch-action: manipulation;
 }
 
-.new-chat:hover {
-    box-shadow: 0 4px 12px rgba(0, 128, 128, 0.4);
-    transform: translateY(-1px);
-}
-
 .new-chat:active {
     background: #006666;
-    transform: scale(0.98);
 }
 
 /* ==================== SEARCH ==================== */
@@ -117,9 +134,9 @@ body {
     color: #fff;
     padding: 10px 12px 10px 40px;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 16px; /* 16px prevents iOS auto-zoom */
     outline: none;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-input:focus {
@@ -156,7 +173,8 @@ body {
     position: relative;
     min-height: 48px;
     touch-action: manipulation;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    /* No translateX shift — layout shifts on hover are disorienting */
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .thread::before {
@@ -177,8 +195,7 @@ body {
 }
 
 .thread:hover {
-    transform: translateX(4px);
-    background: #2a2a2a;
+    background: #222;
 }
 
 .thread:active {
@@ -194,6 +211,8 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    /* Reserve space so actions don't overlap title */
+    padding-right: 72px;
 }
 
 .thread-meta {
@@ -216,15 +235,33 @@ body {
 
 .thread-count {
     margin-left: auto;
+    /* Reserve space so count doesn't overlap action buttons */
+    padding-right: 72px;
 }
 
+/*
+ * Thread actions: always visible on mobile (no hover).
+ * Positioned absolutely so they don't cause layout shift or overlap text.
+ */
 .thread-actions {
-    display: none;
-    gap: 4px;
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
 }
 
+/* Desktop: show actions on hover */
 .thread:hover .thread-actions {
-    display: flex;
+    opacity: 1;
+}
+
+/* Active thread: always show actions */
+.thread.active .thread-actions {
+    opacity: 1;
 }
 
 .thread-action-btn {
@@ -240,6 +277,7 @@ body {
     min-width: 32px;
     min-height: 32px;
     touch-action: manipulation;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .thread-action-btn:active {
@@ -261,47 +299,123 @@ body {
     position: fixed;
     top: calc(16px + env(safe-area-inset-top));
     left: calc(16px + env(safe-area-inset-left));
-    background: #008080;
+    background: rgba(0, 128, 128, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: white;
     border: none;
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     cursor: pointer;
     z-index: 1001;
     align-items: center;
     justify-content: center;
     touch-action: manipulation;
+    transition: background 0.15s ease;
+}
+
+.menu-toggle:active {
+    background: rgba(0, 102, 102, 0.95);
+}
+
+/* ==================== THREAD HEADER (mobile thread view) ==================== */
+
+.thread-header {
+    display: none; /* shown only in thread-state on mobile */
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    height: 56px;
+    flex-shrink: 0;
+    background: #111;
+    border-bottom: 1px solid #2a2a2a;
+    /* Sits below the status bar */
+    padding-top: env(safe-area-inset-top);
+    height: calc(56px + env(safe-area-inset-top));
+}
+
+.thread-header-back {
+    background: none;
+    border: none;
+    color: #008080;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    touch-action: manipulation;
+    flex-shrink: 0;
+    margin-left: -8px;
+}
+
+.thread-header-back:active {
+    background: rgba(0, 128, 128, 0.15);
+}
+
+.thread-header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.thread-header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.thread-header-category {
+    font-size: 11px;
+    color: #008080;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 /* ==================== MAIN LAYOUT ==================== */
 /*
- * Chat layout: body (flex row) → main (flex column)
- *   main = [chat-area (flex:1, scrollable)] + [input-container (static)]
+ * The app shell is position:fixed, sized to the visual viewport.
+ * visualViewport resizes correctly when the keyboard opens on both iOS and Android.
+ * JS updates --vvh (visual viewport height) on visualViewport resize events.
+ * The bottom-bar is then translated to sit exactly above the keyboard.
  *
- * On iOS PWA, 100dvh shrinks when the keyboard opens.
- * The flex column reflows naturally: chat-area shrinks, input stays at bottom.
- * No JS viewport hacks needed.
+ * Structure:
+ *   body > main (fixed, flex column)
+ *     thread-header  (fixed height, mobile thread-state only)
+ *     chat-area      (flex:1, scrollable)
+ *     bottom-bar     (shrink-to-content, pinned above keyboard via JS)
  */
 
 .main {
-    flex: 1;
+    position: fixed;
+    inset: 0;
     display: flex;
     flex-direction: column;
+    /* On desktop the sidebar takes space, main fills the rest */
+    left: 260px;
     min-width: 0;
-    min-height: 0;
 }
 
 .chat-area {
     flex: 1;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* Anchor messages to the bottom — new messages appear at bottom, old ones scroll up */
-    justify-content: flex-end;
     min-height: 0;
+    /* Content anchors to bottom — new messages push up from bottom */
+    justify-content: flex-end;
+    /* Prevent rubber-band bounce from making content jump */
+    overscroll-behavior-y: contain;
 }
 
 /* In empty state, center the content vertically */
@@ -317,9 +431,9 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
-    flex: 1;
+    padding: 24px;
     opacity: 0;
-    animation: fadeInUp 0.6s ease 0.2s forwards;
+    animation: fadeInUp 0.5s ease 0.1s forwards;
 }
 
 .main.thread-state .empty-state-content {
@@ -340,7 +454,7 @@ body {
 }
 
 .empty-state-title {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 600;
     margin-bottom: 8px;
     background: linear-gradient(135deg, #00CED1, #008080);
@@ -350,10 +464,10 @@ body {
 }
 
 .empty-state-description {
-    font-size: 16px;
+    font-size: 15px;
     color: #999;
-    margin-bottom: 32px;
-    max-width: 300px;
+    margin-bottom: 24px;
+    max-width: 280px;
 }
 
 .empty-state-hint {
@@ -366,7 +480,23 @@ body {
 }
 
 .hint-icon {
-    font-size: 20px;
+    font-size: 18px;
+}
+
+/* ==================== BOTTOM BAR ==================== */
+/*
+ * Wraps category pills + input. Sits at the bottom of .main.
+ * On mobile, JS sets transform: translateY() to keep it above the keyboard.
+ */
+
+.bottom-bar {
+    flex-shrink: 0;
+    background: #000;
+    border-top: 1px solid #1a1a1a;
+    /* Safe area for home bar */
+    padding-bottom: env(safe-area-inset-bottom);
+    /* Smooth transition when keyboard opens/closes */
+    will-change: transform;
 }
 
 /* ==================== CATEGORY PILLS ==================== */
@@ -374,17 +504,27 @@ body {
 .category-pills {
     display: flex;
     gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 0 16px 16px;
+    /* Horizontal scroll — never wrap, never compress chat area */
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    padding: 10px 16px 6px;
+    /* Prevent scroll chaining up to chat area */
+    overscroll-behavior-x: contain;
 }
 
+.category-pills::-webkit-scrollbar {
+    display: none;
+}
+
+/* Hide pills when inside a thread (category already set) */
 .main.thread-state .category-pills {
     display: none;
 }
 
 .category-pill {
-    padding: 10px 18px;
+    padding: 8px 16px;
     border-radius: 20px;
     border: 1px solid #2a2a2a;
     background: #1a1a1a;
@@ -392,98 +532,109 @@ body {
     font-size: 14px;
     cursor: pointer;
     touch-action: manipulation;
-    min-height: 44px;
+    min-height: 36px;
+    flex-shrink: 0; /* Never shrink inside scroll container */
     display: inline-flex;
     align-items: center;
     justify-content: center;
     position: relative;
     overflow: hidden;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
+/* Ripple — fade in AND out correctly */
 .category-pill::before {
     content: '';
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 0;
-    height: 0;
+    width: 200%;
+    padding-top: 200%;
     border-radius: 50%;
-    background: rgba(0, 128, 128, 0.3);
-    transform: translate(-50%, -50%);
-    transition: width 0.6s, height 0.6s;
+    background: rgba(0, 128, 128, 0.25);
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+    pointer-events: none;
 }
 
 .category-pill:active::before {
-    width: 300px;
-    height: 300px;
-}
-
-.category-pill:active {
-    transform: scale(0.95);
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    transition: transform 0s, opacity 0s;
 }
 
 .category-pill.active {
     background: #008080;
     color: white;
     border-color: #008080;
-    box-shadow: 0 4px 12px rgba(0, 128, 128, 0.3);
 }
 
 /* ==================== INPUT AREA ==================== */
 
 .input-container {
-    padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 6px 16px 10px;
     width: 100%;
 }
 
 .input-wrapper {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     background: #1a1a1a;
     border-radius: 24px;
-    padding: 8px 8px 8px 20px;
+    padding: 6px 6px 6px 18px;
     border: 1px solid #2a2a2a;
     transition: border-color 0.2s ease;
     cursor: text;
     max-width: 800px;
     margin: 0 auto;
+    align-items: flex-end;
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.3),
-        0 2px 8px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .input-wrapper:focus-within {
     border-color: #008080;
-    box-shadow: 0 0 0 1px rgba(0, 128, 128, 0.3);
 }
 
 .chat-input {
     flex: 1;
     border: none;
     outline: none;
-    font-size: 16px;
-    padding: 8px 0;
+    font-size: 16px; /* 16px prevents iOS auto-zoom on focus */
+    padding: 7px 0;
     resize: none;
     font-family: inherit;
-    max-height: 200px;
+    /* Height grows smoothly */
+    max-height: 160px;
+    overflow-y: auto;
     background: transparent;
     color: #fff;
     min-width: 0;
     -webkit-appearance: none;
     appearance: none;
+    line-height: 1.4;
+    /* Smooth height transitions */
+    transition: height 0.1s ease;
+    -webkit-overflow-scrolling: touch;
+    /* Break long unbroken strings — prevents horizontal overflow */
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .chat-input::placeholder {
-    color: #666;
+    color: #555;
 }
+
+/* ==================== SEND BUTTON ==================== */
 
 .send-button {
     background: #008080;
     color: white;
     border: none;
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     cursor: pointer;
     display: flex;
@@ -493,63 +644,105 @@ body {
     touch-action: manipulation;
     position: relative;
     overflow: hidden;
-}
-
-.send-button::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.5);
-    transform: translate(-50%, -50%);
-    transition: width 0.6s, height 0.6s;
-}
-
-.send-button:active::after {
-    width: 100px;
-    height: 100px;
+    transition: background 0.15s ease, transform 0.1s ease;
+    /* Align to bottom of wrapper when textarea grows */
+    align-self: flex-end;
+    margin-bottom: 1px;
 }
 
 .send-button:active {
     background: #006666;
-    transform: scale(0.95);
+    transform: scale(0.93);
 }
 
 .send-button:disabled {
-    background: #333;
+    background: #1e5f5f;
     cursor: not-allowed;
-    animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    transform: none;
+}
+
+/* Spinner shown while sending */
+.send-spinner {
+    display: none;
+    animation: spin 0.7s linear infinite;
+}
+
+.send-button.loading .send-icon {
+    display: none;
+}
+
+.send-button.loading .send-spinner {
+    display: block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==================== CONVERSATION START INDICATOR ==================== */
+
+.conversation-start {
+    text-align: center;
+    color: #444;
+    font-size: 12px;
+    padding: 12px 0 4px;
+    width: 100%;
+    max-width: 800px;
+}
+
+/* ==================== DATE SEPARATOR ==================== */
+
+.date-separator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 800px;
+    margin: 12px 0 4px;
+    color: #555;
+    font-size: 12px;
+}
+
+.date-separator::before,
+.date-separator::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #222;
 }
 
 /* ==================== MESSAGES ==================== */
 
 .message {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     width: 100%;
     max-width: 800px;
     display: flex;
-    animation: messageSlideIn 0.25s ease-out;
+    animation: messageSlideIn 0.2s ease-out;
     will-change: opacity, transform;
+}
+
+/* Suppress animation on bulk load (class added transiently by JS) */
+.message.no-animate {
+    animation: none;
 }
 
 .message.user {
     justify-content: flex-end;
 }
 
-.message.assistant {
+.message.system {
     justify-content: flex-start;
 }
 
 .message-content {
-    padding: 12px 16px;
+    padding: 10px 14px;
     border-radius: 18px;
     font-size: 15px;
     line-height: 1.5;
-    word-wrap: break-word;
-    max-width: 80%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 78%;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
@@ -559,11 +752,13 @@ body {
     border-bottom-right-radius: 4px;
 }
 
-.message.assistant .message-content {
-    background: #1a1a1a;
-    color: #00CED1;
-    border: 1px solid #2a2a2a;
+/* System/prompt messages — left aligned, visually distinct from user */
+.message.system .message-content {
+    background: #161616;
+    color: #888;
+    border: 1px solid #222;
     border-bottom-left-radius: 4px;
+    font-size: 13px;
 }
 
 .message-text {
@@ -572,8 +767,13 @@ body {
 
 .message-meta {
     font-size: 11px;
-    opacity: 0.8;
+    opacity: 0.6;
     margin-top: 4px;
+    text-align: right;
+}
+
+.message.system .message-meta {
+    text-align: left;
 }
 
 /* ==================== MARKDOWN ==================== */
@@ -610,25 +810,33 @@ body {
 
 .toast-container {
     position: fixed;
-    bottom: 80px;
-    right: 20px;
+    /* Sit above the bottom bar — JS updates --toast-bottom via visualViewport */
+    bottom: var(--toast-bottom, 90px);
+    right: 16px;
     z-index: 10000;
     display: flex;
     flex-direction: column;
     gap: 8px;
     pointer-events: none;
+    max-width: calc(100vw - 32px);
 }
 
 .toast {
-    background: #1a1a1a;
+    background: #1e1e1e;
     color: white;
-    padding: 12px 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    padding: 11px 16px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     border-left: 3px solid #008080;
-    min-width: 250px;
-    animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s;
+    font-size: 14px;
     pointer-events: auto;
+    opacity: 0;
+    transform: translateX(16px);
+    animation: toastIn 0.25s ease forwards;
+}
+
+.toast.removing {
+    animation: toastOut 0.2s ease forwards;
 }
 
 .toast.error {
@@ -639,17 +847,26 @@ body {
     border-left-color: #00CED1;
 }
 
+@keyframes toastIn {
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastOut {
+    to { opacity: 0; transform: translateX(16px); }
+}
+
 /* ==================== MODAL SYSTEM ==================== */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 9998;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
 }
 
 .modal-overlay.active {
@@ -659,13 +876,14 @@ body {
 
 .modal {
     position: fixed;
+    /* Default: vertically centered */
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.9);
+    transform: translate(-50%, -50%) scale(0.92);
     z-index: 9999;
     opacity: 0;
     pointer-events: none;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     max-width: 90vw;
     width: 400px;
 }
@@ -676,38 +894,48 @@ body {
     transform: translate(-50%, -50%) scale(1);
 }
 
+/*
+ * On mobile when keyboard is open, JS moves modal to top third of screen
+ * so it doesn't hide behind the keyboard.
+ */
+.modal.keyboard-visible {
+    top: 20%;
+    transform: translate(-50%, 0) scale(1);
+}
+
 .modal-content {
     background: #1a1a1a;
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 24px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
     border: 1px solid #2a2a2a;
 }
 
 .modal-content h2 {
     margin: 0 0 8px;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
     color: #fff;
 }
 
 .modal-content p {
-    margin: 0 0 24px;
+    margin: 0 0 20px;
     color: #999;
     font-size: 14px;
+    line-height: 1.5;
 }
 
 .modal-input {
     width: 100%;
-    background: #0a0a0a;
+    background: #0d0d0d;
     border: 1px solid #2a2a2a;
     color: #fff;
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-radius: 8px;
-    font-size: 15px;
-    margin-bottom: 24px;
+    font-size: 16px; /* 16px prevents iOS auto-zoom */
+    margin-bottom: 20px;
     outline: none;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
     font-family: inherit;
 }
 
@@ -718,7 +946,7 @@ body {
 
 .modal-actions {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     justify-content: flex-end;
 }
 
@@ -729,8 +957,10 @@ body {
     font-weight: 600;
     cursor: pointer;
     border: none;
-    transition: all 0.2s ease;
+    transition: background 0.15s ease;
     min-width: 80px;
+    min-height: 44px;
+    touch-action: manipulation;
 }
 
 .modal-btn-primary {
@@ -738,14 +968,8 @@ body {
     color: #fff;
 }
 
-.modal-btn-primary:hover {
-    background: #006666;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 128, 128, 0.3);
-}
-
 .modal-btn-primary:active {
-    transform: translateY(0);
+    background: #006666;
 }
 
 .modal-btn-secondary {
@@ -753,30 +977,24 @@ body {
     color: #fff;
 }
 
-.modal-btn-secondary:hover {
-    background: #3a3a3a;
+.modal-btn-secondary:active {
+    background: #333;
 }
 
 .modal-btn-danger {
-    background: #ff4444;
+    background: #c0392b;
     color: #fff;
 }
 
-.modal-btn-danger:hover {
-    background: #cc0000;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(255, 68, 68, 0.3);
-}
-
 .modal-btn-danger:active {
-    transform: translateY(0);
+    background: #962d22;
 }
 
 /* ==================== SCROLLBARS ==================== */
 
 .sidebar::-webkit-scrollbar,
 .chat-area::-webkit-scrollbar {
-    width: 4px;
+    width: 3px;
 }
 
 .sidebar::-webkit-scrollbar-track,
@@ -786,49 +1004,73 @@ body {
 
 .sidebar::-webkit-scrollbar-thumb,
 .chat-area::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
     border-radius: 4px;
-}
-
-.sidebar::-webkit-scrollbar-thumb:hover,
-.chat-area::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
 }
 
 /* ==================== ANIMATIONS ==================== */
 
 @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(16px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes float {
     0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-10px); }
+    50%       { transform: translateY(-8px); }
 }
 
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-5px); }
+    50%       { transform: translateY(-4px); }
 }
 
 @keyframes messageSlideIn {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.5; }
+/* ==================== REDUCED MOTION ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .empty-state-illustration,
+    .empty-state-hint {
+        animation: none;
+    }
+
+    .empty-state-content {
+        opacity: 1;
+        animation: none;
+    }
 }
 
-@keyframes slideInRight {
-    from { transform: translateX(400px); opacity: 0; }
-    to   { transform: translateX(0); opacity: 1; }
-}
+/* ==================== DESKTOP ==================== */
 
-@keyframes fadeOut {
-    to { opacity: 0; transform: translateX(400px); }
+@media (min-width: 769px) {
+    .sidebar {
+        /* On desktop the sidebar is a fixed column — always visible */
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 100;
+    }
+
+    .main {
+        left: 260px;
+    }
+
+    .chat-area {
+        padding-top: 24px;
+    }
 }
 
 /* ==================== MOBILE ==================== */
@@ -839,78 +1081,81 @@ body {
         left: 0;
         top: 0;
         bottom: 0;
-        width: 280px;
-        max-width: 85vw;
+        width: 80vw;
+        max-width: 320px;
         z-index: 999;
         transform: translateX(-100%);
-        transition: transform 0.3s ease;
-        /* Account for notch/Dynamic Island */
-        padding-top: calc(80px + env(safe-area-inset-top));
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        padding-top: calc(72px + env(safe-area-inset-top));
         padding-left: calc(16px + env(safe-area-inset-left));
         padding-bottom: calc(16px + env(safe-area-inset-bottom));
-        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
     }
 
     .sidebar.open {
         transform: translateX(0);
-        box-shadow: 2px 0 20px rgba(0, 0, 0, 0.5);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .sidebar-backdrop {
+        display: block;
+        pointer-events: none;
+    }
+
+    .sidebar-backdrop.visible {
+        pointer-events: auto;
     }
 
     .menu-toggle {
         display: flex;
     }
 
-    .chat-area {
-        /* Top padding clears the fixed hamburger button + safe area */
-        padding: calc(72px + env(safe-area-inset-top)) 12px 12px;
+    /* Main takes full width on mobile */
+    .main {
+        left: 0;
     }
 
-    .input-container {
-        padding: 4px 12px calc(8px + env(safe-area-inset-bottom));
+    /* Thread header visible on mobile in thread-state */
+    .main.thread-state .thread-header {
+        display: flex;
+    }
+
+    .main.thread-state .menu-toggle {
+        display: none;
+    }
+
+    /* Chat area: account for header height */
+    .main.thread-state .chat-area {
+        padding-top: 12px;
+    }
+
+    .main.empty-state .chat-area {
+        /* Account for hamburger button */
+        padding-top: calc(68px + env(safe-area-inset-top));
     }
 
     .message-content {
         max-width: 85%;
-        font-size: 15px;
     }
 
-    .category-pills {
-        padding: 0 12px 12px;
-    }
-
+    /* Thread actions always visible on mobile (no hover) */
     .thread-actions {
-        display: flex !important;
-        opacity: 0.7;
-    }
-
-    .thread.active .thread-actions,
-    .thread:active .thread-actions {
         opacity: 1;
     }
 
-    .toast-container {
-        right: 12px;
-        bottom: 70px;
-    }
-
-    .toast {
-        min-width: 200px;
-        font-size: 14px;
+    /* Active touch feedback */
+    .thread:active .thread-actions {
+        opacity: 1;
     }
 }
 
 @media (max-width: 480px) {
-    .sidebar {
-        width: 85vw;
-    }
-
     .message-content {
         max-width: 90%;
     }
 
     .category-pill {
         font-size: 13px;
-        padding: 8px 14px;
+        padding: 7px 13px;
     }
 
     .modal {
@@ -922,11 +1167,12 @@ body {
     }
 
     .modal-content h2 {
-        font-size: 18px;
+        font-size: 17px;
     }
 
     .modal-actions {
         flex-direction: column-reverse;
+        gap: 8px;
     }
 
     .modal-btn {
