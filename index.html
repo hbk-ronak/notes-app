@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="void">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,200;0,300;0,400;0,500;1,300&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/continuelist.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/display/placeholder.min.js"></script>
+<style>
+/* ─────────────────────────────────────────
+   RESET
+───────────────────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+button{cursor:pointer;font:inherit;border:none;background:none;color:inherit;}
+input,textarea{font:inherit;border:none;background:none;outline:none;color:inherit;}
+svg{display:block;flex-shrink:0;}
+
+/* ─────────────────────────────────────────
+   THEMES — complete token sets
+───────────────────────────────────────── */
+:root,[data-theme="void"]{
+  --bg:            #0d0d0d;
+  --bg2:           #111111;
+  --bg3:           #161616;
+  --bg4:           #1d1d1d;
+  --bg5:           #222222;
+  --border:        #222222;
+  --border2:       #2c2c2c;
+  --border3:       #383838;
+  --text:          #d4d0c8;
+  --text2:         #7a7672;
+  --text3:         #3e3c38;
+  --text4:         #262420;
+  --accent:        #e2b96f;
+  --accent-dim:    #a07c3a;
+  --accent-bg:     rgba(226,185,111,.09);
+  --accent-glow:   rgba(226,185,111,.22);
+  --red:           #e06c75;
+  --red-bg:        rgba(224,108,117,.12);
+  --green:         #89c07a;
+  --blue:          #62adef;
+  --purple:        #c378de;
+  --cyan:          #59b8c4;
+  --orange:        #d09a60;
+  --titlebar-bg:   #090909;
+  --tab-inactive:  #111111;
+  --tab-hover:     #161616;
+  --tab-active:    #0d0d0d;
+  --sidebar-bg:    #111111;
+  --editor-bg:     #0d0d0d;
+  --statusbar-bg:  #090909;
+  --gutter-bg:     #111111;
+  --gutter-text:   #333330;
+  --selection:     rgba(226,185,111,.11);
+  --cursor-color:  #e2b96f;
+  --scrollbar:     #252525;
+  --shadow:        rgba(0,0,0,.7);
+}
+[data-theme="monokai"]{
+  --bg:            #272822;
+  --bg2:           #2c2d27;
+  --bg3:           #33342c;
+  --bg4:           #3a3b32;
+  --bg5:           #42433a;
+  --border:        #373830;
+  --border2:       #44453c;
+  --border3:       #525346;
+  --text:          #f8f8f2;
+  --text2:         #8f8f89;
+  --text3:         #4e4e48;
+  --text4:         #333330;
+  --accent:        #e6db74;
+  --accent-dim:    #a09840;
+  --accent-bg:     rgba(230,219,116,.08);
+  --accent-glow:   rgba(230,219,116,.25);
+  --red:           #f92672;
+  --red-bg:        rgba(249,38,114,.12);
+  --green:         #a6e22e;
+  --blue:          #66d9e8;
+  --purple:        #ae81ff;
+  --cyan:          #66d9e8;
+  --orange:        #fd971f;
+  --titlebar-bg:   #1e1f1a;
+  --tab-inactive:  #2c2d27;
+  --tab-hover:     #33342c;
+  --tab-active:    #272822;
+  --sidebar-bg:    #2c2d27;
+  --editor-bg:     #272822;
+  --statusbar-bg:  #1e1f1a;
+  --gutter-bg:     #2c2d27;
+  --gutter-text:   #4e4e48;
+  --selection:     rgba(230,219,116,.1);
+  --cursor-color:  #e6db74;
+  --scrollbar:     #44453c;
+  --shadow:        rgba(0,0,0,.6);
+}
+[data-theme="nord"]{
+  --bg:            #2e3440;
+  --bg2:           #323844;
+  --bg3:           #3b4252;
+  --bg4:           #434c5e;
+  --bg5:           #4c566a;
+  --border:        #3b4252;
+  --border2:       #434c5e;
+  --border3:       #4c566a;
+  --text:          #eceff4;
+  --text2:         #9aa3b2;
+  --text3:         #596275;
+  --text4:         #3f4858;
+  --accent:        #88c0d0;
+  --accent-dim:    #5090a0;
+  --accent-bg:     rgba(136,192,208,.1);
+  --accent-glow:   rgba(136,192,208,.28);
+  --red:           #bf616a;
+  --red-bg:        rgba(191,97,106,.14);
+  --green:         #a3be8c;
+  --blue:          #81a1c1;
+  --purple:        #b48ead;
+  --cyan:          #8fbcbb;
+  --orange:        #d08770;
+  --titlebar-bg:   #242933;
+  --tab-inactive:  #323844;
+  --tab-hover:     #3b4252;
+  --tab-active:    #2e3440;
+  --sidebar-bg:    #323844;
+  --editor-bg:     #2e3440;
+  --statusbar-bg:  #242933;
+  --gutter-bg:     #323844;
+  --gutter-text:   #596275;
+  --selection:     rgba(136,192,208,.14);
+  --cursor-color:  #88c0d0;
+  --scrollbar:     #434c5e;
+  --shadow:        rgba(0,0,0,.5);
+}
+[data-theme="solarized"]{
+  --bg:            #002b36;
+  --bg2:           #013540;
+  --bg3:           #073642;
+  --bg4:           #0a4050;
+  --bg5:           #0d4c5e;
+  --border:        #073642;
+  --border2:       #0a4050;
+  --border3:       #145464;
+  --text:          #839496;
+  --text2:         #586e75;
+  --text3:         #2a4048;
+  --text4:         #1a3038;
+  --accent:        #b58900;
+  --accent-dim:    #7a5c00;
+  --accent-bg:     rgba(181,137,0,.1);
+  --accent-glow:   rgba(181,137,0,.28);
+  --red:           #dc322f;
+  --red-bg:        rgba(220,50,47,.13);
+  --green:         #859900;
+  --blue:          #268bd2;
+  --purple:        #6c71c4;
+  --cyan:          #2aa198;
+  --orange:        #cb4b16;
+  --titlebar-bg:   #001e26;
+  --tab-inactive:  #013540;
+  --tab-hover:     #073642;
+  --tab-active:    #002b36;
+  --sidebar-bg:    #013540;
+  --editor-bg:     #002b36;
+  --statusbar-bg:  #001e26;
+  --gutter-bg:     #073642;
+  --gutter-text:   #2a4048;
+  --selection:     rgba(181,137,0,.11);
+  --cursor-color:  #b58900;
+  --scrollbar:     #0a4050;
+  --shadow:        rgba(0,0,0,.6);
+}
+[data-theme="light"]{
+  --bg:            #f9f8f5;
+  --bg2:           #f3f2ee;
+  --bg3:           #eceae5;
+  --bg4:           #e2e0da;
+  --bg5:           #d8d6d0;
+  --border:        #dddbd4;
+  --border2:       #ccc9c0;
+  --border3:       #b8b5ac;
+  --text:          #343230;
+  --text2:         #7a7870;
+  --text3:         #b4b2aa;
+  --text4:         #ccc9c0;
+  --accent:        #b07020;
+  --accent-dim:    #7a4e15;
+  --accent-bg:     rgba(176,112,32,.08);
+  --accent-glow:   rgba(176,112,32,.2);
+  --red:           #c0392b;
+  --red-bg:        rgba(192,57,43,.1);
+  --green:         #27ae60;
+  --blue:          #2980b9;
+  --purple:        #8e44ad;
+  --cyan:          #16a085;
+  --orange:        #d35400;
+  --titlebar-bg:   #eceae5;
+  --tab-inactive:  #f3f2ee;
+  --tab-hover:     #eceae5;
+  --tab-active:    #f9f8f5;
+  --sidebar-bg:    #f3f2ee;
+  --editor-bg:     #f9f8f5;
+  --statusbar-bg:  #dddbd4;
+  --gutter-bg:     #eceae5;
+  --gutter-text:   #ccc9c0;
+  --selection:     rgba(176,112,32,.1);
+  --cursor-color:  #b07020;
+  --scrollbar:     #ccc9c0;
+  --shadow:        rgba(0,0,0,.15);
+}
+
+/* ─────────────────────────────────────────
+   GLOBAL
+───────────────────────────────────────── */
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border3);}
+::selection{background:var(--selection);}
+
+/* ─────────────────────────────────────────
+   APP SHELL — CSS GRID
+───────────────────────────────────────── */
+#app{
+  display:grid;
+  height:100vh;
+  grid-template-columns:var(--sidebar-width,240px) 1fr;
+  grid-template-rows:38px 1fr 22px;
+  grid-template-areas:
+    "titlebar titlebar"
+    "sidebar  main"
+    "statusbar statusbar";
+  transition:grid-template-columns .22s cubic-bezier(.4,0,.2,1);
+}
+#app.sb-hidden{--sidebar-width:0px;}
+#app.sb-hidden #sidebar{pointer-events:none;}
+
+/* ─────────────────────────────────────────
+   TITLEBAR
+───────────────────────────────────────── */
+#titlebar{
+  grid-area:titlebar;
+  background:var(--titlebar-bg);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:stretch;
+  user-select:none;
+  z-index:30;
+  overflow:hidden;
+}
+#tb-brand{
+  width:var(--sidebar-width,240px);
+  min-width:0;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 14px;
+  border-right:1px solid var(--border);
+  overflow:hidden;
+  transition:width .22s cubic-bezier(.4,0,.2,1);
+}
+#tb-brand-name{
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  white-space:nowrap;
+}
+#tb-brand-logo{color:var(--accent);opacity:.8;}
+#tabs-bar{
+  flex:1;
+  display:flex;
+  align-items:stretch;
+  overflow:hidden;
+  min-width:0;
+}
+#tabs-scroll{
+  flex:1;
+  display:flex;
+  align-items:stretch;
+  overflow-x:auto;
+  overflow-y:hidden;
+  min-width:0;
+  scrollbar-width:none;
+}
+#tabs-scroll::-webkit-scrollbar{display:none;}
+.tab{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:0 6px 0 10px;
+  min-width:80px;
+  max-width:180px;
+  flex-shrink:0;
+  background:var(--tab-inactive);
+  border-right:1px solid var(--border);
+  color:var(--text2);
+  font-size:11.5px;
+  font-weight:300;
+  cursor:pointer;
+  position:relative;
+  transition:background .1s,color .1s;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.tab:hover{background:var(--tab-hover);color:var(--text);}
+.tab.is-active{
+  background:var(--tab-active);
+  color:var(--text);
+  border-bottom-color:var(--tab-active);
+  position:relative;
+}
+.tab.is-active::after{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:var(--accent);
+}
+.tab-file-icon{color:var(--text3);transition:color .1s;}
+.tab.is-active .tab-file-icon{color:var(--text2);}
+.tab-name{
+  flex:1;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  min-width:0;
+}
+.tab-dirty-dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--accent);
+  flex-shrink:0;
+  display:none;
+}
+.tab.is-dirty .tab-dirty-dot{display:block;}
+.tab.is-dirty .tab-close-btn{display:none;}
+.tab-close-btn{
+  width:18px;height:18px;
+  border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);
+  opacity:0;
+  transition:opacity .1s,background .1s,color .1s;
+  flex-shrink:0;
+}
+.tab:hover .tab-close-btn{opacity:1;}
+.tab.is-active .tab-close-btn{opacity:.5;}
+.tab:hover .tab-close-btn:hover{opacity:1;background:var(--border3);color:var(--red);}
+/* when dirty: show dot on hover, show close on dot-hover */
+.tab.is-dirty:hover .tab-dirty-dot{display:none;}
+.tab.is-dirty:hover .tab-close-btn{display:flex;opacity:.8;}
+#btn-new-tab{
+  display:flex;align-items:center;justify-content:center;
+  width:34px;
+  color:var(--text3);
+  font-size:18px;
+  flex-shrink:0;
+  border-right:1px solid var(--border);
+  transition:color .1s,background .1s;
+}
+#btn-new-tab:hover{color:var(--accent);background:var(--bg3);}
+#tb-right{
+  display:flex;align-items:center;padding:0 8px;gap:2px;flex-shrink:0;
+}
+.tb-icon-btn{
+  width:26px;height:26px;
+  border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);
+  transition:background .1s,color .1s;
+}
+.tb-icon-btn:hover{background:var(--bg4);color:var(--text2);}
+
+/* ─────────────────────────────────────────
+   SIDEBAR
+───────────────────────────────────────── */
+#sidebar{
+  grid-area:sidebar;
+  background:var(--sidebar-bg);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+#sb-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px 0 12px;
+  height:35px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.sb-section-title{
+  font-family:'Syne',sans-serif;
+  font-weight:500;
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--text2);
+}
+.sb-header-actions{display:flex;gap:2px;}
+.sb-icon-btn{
+  width:22px;height:22px;
+  border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);
+  transition:background .1s,color .1s;
+}
+.sb-icon-btn:hover{background:var(--bg4);color:var(--accent);}
+#sb-search-row{
+  padding:7px 8px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  position:relative;
+}
+#sb-search-icon{
+  position:absolute;
+  left:16px;top:50%;transform:translateY(-50%);
+  color:var(--text3);
+  pointer-events:none;
+}
+#sb-search{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border2);
+  border-radius:3px;
+  padding:5px 8px 5px 26px;
+  font-size:11px;font-weight:300;
+  color:var(--text);
+  transition:border-color .12s;
+}
+#sb-search::placeholder{color:var(--text3);}
+#sb-search:focus{border-color:var(--accent-dim);outline:none;}
+#notes-list{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:3px 0 6px;
+}
+/* note items */
+.ni{
+  position:relative;
+  display:flex;flex-direction:column;
+  padding:7px 28px 7px 12px;
+  border-left:2px solid transparent;
+  cursor:pointer;
+  transition:background .1s;
+}
+.ni:hover{background:var(--bg3);}
+.ni.is-active{background:var(--bg4);border-left-color:var(--accent);}
+.ni-name{
+  font-size:12px;font-weight:400;
+  color:var(--text2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  line-height:1.4;
+}
+.ni.is-active .ni-name{color:var(--text);}
+.ni-preview{
+  font-size:10.5px;font-weight:300;
+  color:var(--text3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-top:2px;line-height:1.4;
+}
+.ni-meta{
+  font-size:9.5px;color:var(--text3);
+  margin-top:3px;
+}
+.ni-del{
+  position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;
+  border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);
+  opacity:0;
+  transition:opacity .1s,background .1s,color .1s;
+  overflow:hidden;
+}
+.ni:hover .ni-del{opacity:1;}
+.ni-del:hover{background:var(--red-bg);color:var(--red);}
+.ni-del-progress{
+  position:absolute;bottom:0;left:0;
+  height:2px;background:var(--red);
+  width:0;border-radius:0 1px 1px 0;
+}
+/* rename input inside sidebar item */
+.ni-rename{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--accent-dim);
+  border-radius:3px;
+  padding:2px 5px;
+  font-size:12px;font-weight:400;
+  color:var(--text);
+  line-height:1.4;
+}
+#sb-empty{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:48px 20px;text-align:center;height:100%;
+}
+#sb-empty.show{display:flex;}
+.sb-empty-icon{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text4);letter-spacing:.1em;}
+.sb-empty-text{font-size:11px;font-weight:300;color:var(--text3);line-height:1.8;}
+.sb-empty-text strong{color:var(--accent);font-weight:400;}
+#sb-footer{
+  padding:6px 12px;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+#sb-note-count{font-size:10px;color:var(--text3);}
+#sb-shortcut-hint{font-size:10px;color:var(--text3);}
+#sb-shortcut-hint kbd{
+  background:var(--bg4);border:1px solid var(--border2);
+  border-radius:2px;padding:0 3px;font-size:9px;color:var(--text2);
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* ─────────────────────────────────────────
+   MAIN
+───────────────────────────────────────── */
+#main{grid-area:main;display:flex;flex-direction:column;overflow:hidden;background:var(--editor-bg);}
+
+/* Welcome screen */
+#welcome{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:0;
+}
+#welcome.hidden{display:none;}
+#wlc-logo{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:40px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text4);
+  margin-bottom:6px;
+}
+#wlc-sub{
+  font-size:11px;font-weight:300;color:var(--text3);
+  letter-spacing:.1em;margin-bottom:40px;
+}
+.wlc-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;border:1px solid var(--border);border-radius:4px;overflow:hidden;
+}
+.wlc-item{
+  padding:10px 20px;background:var(--bg2);
+  display:flex;align-items:center;gap:12px;
+}
+.wlc-item-label{font-size:11px;font-weight:300;color:var(--text2);}
+.wlc-item kbd{
+  background:var(--bg4);border:1px solid var(--border2);
+  border-radius:3px;padding:2px 6px;font-size:10px;
+  color:var(--accent);font-family:'JetBrains Mono',monospace;
+  white-space:nowrap;
+}
+
+/* Editor container */
+#editor-wrap{flex:1;overflow:hidden;position:relative;}
+#editor-wrap.hidden{display:none;}
+
+/* ─────────────────────────────────────────
+   CODEMIRROR
+   
+   Layout rules:
+   - Gutter is rendered by CM at left:0 of the
+     scroll container, OUTSIDE .CodeMirror-lines.
+   - DO NOT use margin:auto on .CodeMirror-lines —
+     it breaks gutter alignment.
+   - Instead: give .CodeMirror a max-width and
+     center the whole editor with margin:auto on
+     a wrapper, OR just use padding on the sizer.
+   - We go with: full-width CM, generous side
+     padding on .CodeMirror-lines for the prose
+     column feel. Gutter stays pinned left.
+───────────────────────────────────────── */
+.CodeMirror{
+  height:100%;
+  font-family:'JetBrains Mono',monospace;
+  font-size:14px;font-weight:300;
+  line-height:1.85;
+  background:var(--editor-bg);
+  color:var(--text);
+}
+.CodeMirror-scroll{
+  padding:32px 0 100px;
+  overflow-x:hidden !important;
+}
+/* Text content column — padded but NOT centered with margin:auto */
+.CodeMirror-lines{
+  padding:0 60px;
+  max-width:none; /* let CM control width natively */
+}
+/* Gutter sits at left:0, pinned by CM internals */
+.CodeMirror-gutters{
+  background:var(--gutter-bg);
+  border-right:1px solid var(--border);
+}
+.CodeMirror-linenumber{
+  color:var(--gutter-text);
+  font-size:11.5px;font-weight:300;
+  padding:0 14px 0 10px;
+  min-width:44px;
+}
+.CodeMirror-cursor{border-left:2px solid var(--cursor-color) !important;border-right:none !important;}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:var(--selection) !important;}
+.CodeMirror-activeline-background{background:rgba(128,128,128,.04) !important;}
+.CodeMirror-matchingbracket{color:var(--accent) !important;font-weight:500;background:var(--accent-bg);}
+.CodeMirror pre.CodeMirror-placeholder{color:var(--text3);font-style:italic;}
+.CodeMirror-scroll::-webkit-scrollbar{width:5px;}
+.CodeMirror-scroll::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:3px;}
+
+/* ── Markdown syntax tokens ── */
+.cm-header-1{color:var(--text);font-size:1.45em;font-weight:500;}
+.cm-header-2{color:var(--text);font-size:1.2em;font-weight:500;}
+.cm-header-3{color:var(--text);font-size:1.06em;font-weight:500;}
+.cm-header-4,.cm-header-5,.cm-header-6{color:var(--text);font-weight:500;}
+.cm-strong{color:var(--orange);font-weight:500;}
+.cm-em{color:var(--purple);font-style:italic;}
+.cm-code{
+  font-family:'JetBrains Mono',monospace;
+  color:var(--green);
+  background:rgba(0,0,0,.15);
+  border-radius:3px;padding:0 4px;
+  font-size:.88em;
+}
+[data-theme="light"] .cm-code{background:rgba(0,0,0,.06);}
+.cm-link{color:var(--blue);}
+.cm-url{color:var(--cyan);font-size:.85em;}
+.cm-quote{color:var(--text2);font-style:italic;}
+.cm-hr{color:var(--border3);}
+.cm-strikethrough{color:var(--text3);text-decoration:line-through;}
+.cm-formatting{color:var(--text3) !important;font-size:.8em;}
+.cm-formatting-header{color:var(--accent-dim) !important;font-size:.82em;}
+.cm-tag{color:var(--red);}
+.cm-attribute{color:var(--orange);}
+.cm-string{color:var(--green);}
+.cm-keyword{color:var(--purple);}
+
+/* ─────────────────────────────────────────
+   STATUSBAR
+───────────────────────────────────────── */
+#statusbar{
+  grid-area:statusbar;
+  background:var(--statusbar-bg);
+  border-top:1px solid var(--border);
+  display:flex;align-items:stretch;
+  font-size:11px;
+  overflow:hidden;
+}
+.st{
+  display:flex;align-items:center;gap:5px;
+  padding:0 10px;
+  border-right:1px solid var(--border);
+  color:var(--text3);
+  white-space:nowrap;
+  transition:background .1s,color .1s;
+  flex-shrink:0;
+}
+.st.clickable{cursor:pointer;}
+.st.clickable:hover{background:var(--bg4);color:var(--text2);}
+.st.has-accent{color:var(--text2);}
+.st-val{color:var(--text2);}
+.st.clickable:hover .st-val{color:var(--text);}
+#st-save-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--text3);
+  transition:background .3s,box-shadow .3s;
+}
+#st-save-dot.is-dirty{
+  background:var(--accent);
+  box-shadow:0 0 7px var(--accent-glow);
+  animation:dot-pulse 1.4s ease-in-out infinite;
+}
+#st-save-dot.is-saved{background:var(--green);}
+@keyframes dot-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+#st-right{margin-left:auto;display:flex;align-items:stretch;}
+#st-right .st{border-right:none;border-left:1px solid var(--border);}
+#st-theme-label{
+  color:var(--accent-dim);text-transform:uppercase;
+  font-size:10px;letter-spacing:.08em;font-weight:500;
+}
+
+/* ─────────────────────────────────────────
+   COMMAND PALETTE
+───────────────────────────────────────── */
+#cp-backdrop{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding-top:72px;
+  opacity:0;pointer-events:none;
+  transition:opacity .14s;
+}
+#cp-backdrop.open{opacity:1;pointer-events:all;}
+#cp-panel{
+  width:560px;max-width:calc(100vw - 40px);
+  background:var(--bg2);
+  border:1px solid var(--border3);
+  border-radius:6px;
+  overflow:hidden;
+  box-shadow:0 24px 80px var(--shadow),0 0 0 1px rgba(255,255,255,.04);
+  transform:translateY(-10px) scale(.97);
+  transition:transform .16s cubic-bezier(.34,1.4,.64,1);
+  max-height:calc(100vh - 140px);
+  display:flex;flex-direction:column;
+}
+#cp-backdrop.open #cp-panel{transform:translateY(0) scale(1);}
+#cp-search-row{
+  display:flex;align-items:center;gap:10px;
+  padding:0 14px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+#cp-input{
+  flex:1;padding:13px 0;
+  font-size:14px;font-weight:300;
+  color:var(--text);
+  caret-color:var(--accent);
+}
+#cp-input::placeholder{color:var(--text3);}
+#cp-results{overflow-y:auto;flex:1;}
+.cp-group-label{
+  padding:8px 14px 4px;
+  font-family:'Syne',sans-serif;
+  font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text3);
+  position:sticky;top:0;background:var(--bg2);z-index:1;
+}
+.cp-row{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 14px;
+  cursor:pointer;
+  transition:background .08s;
+  position:relative;
+}
+.cp-row.is-selected{background:var(--bg4);}
+.cp-row.is-selected::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:2px;background:var(--accent);
+}
+.cp-row-icon{
+  width:26px;height:26px;border-radius:4px;
+  background:var(--bg3);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;color:var(--text2);
+}
+.cp-row-body{flex:1;min-width:0;}
+.cp-row-label{font-size:12.5px;font-weight:400;color:var(--text);}
+.cp-row-desc{font-size:10.5px;font-weight:300;color:var(--text3);margin-top:1px;}
+.cp-row-kbds{display:flex;gap:3px;flex-shrink:0;}
+.cp-row-kbds kbd{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:3px;padding:1px 5px;
+  font-size:10px;color:var(--text2);
+  font-family:'JetBrains Mono',monospace;
+}
+#cp-empty{
+  padding:36px;text-align:center;
+  font-size:12px;font-weight:300;color:var(--text3);
+  display:none;
+}
+#cp-empty.show{display:block;}
+
+/* ─────────────────────────────────────────
+   CONTEXT MENU
+───────────────────────────────────────── */
+#ctx{
+  position:fixed;z-index:300;
+  background:var(--bg2);
+  border:1px solid var(--border3);
+  border-radius:5px;
+  padding:4px 0;
+  min-width:162px;
+  box-shadow:0 10px 40px var(--shadow);
+  display:none;
+  animation:ctx-in .1s ease;
+}
+@keyframes ctx-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+#ctx.show{display:block;}
+.ctx-row{
+  display:flex;align-items:center;gap:9px;
+  padding:6px 13px;
+  font-size:12px;font-weight:300;
+  color:var(--text2);
+  cursor:pointer;
+  transition:background .08s,color .08s;
+}
+.ctx-row:hover{background:var(--bg4);color:var(--text);}
+.ctx-row.danger:hover{background:var(--red-bg);color:var(--red);}
+.ctx-sep{height:1px;background:var(--border);margin:3px 0;}
+
+/* ─────────────────────────────────────────
+   THEME PICKER POPOVER
+───────────────────────────────────────── */
+#theme-pop{
+  position:fixed;z-index:300;
+  background:var(--bg2);
+  border:1px solid var(--border3);
+  border-radius:5px;
+  padding:5px;
+  min-width:158px;
+  box-shadow:0 10px 40px var(--shadow);
+  display:none;
+  flex-direction:column;gap:2px;
+}
+#theme-pop.show{display:flex;}
+.theme-row{
+  display:flex;align-items:center;gap:9px;
+  padding:6px 8px;border-radius:3px;
+  font-size:12px;font-weight:300;
+  color:var(--text2);cursor:pointer;
+  transition:background .08s,color .08s;
+}
+.theme-row:hover{background:var(--bg4);color:var(--text);}
+.theme-row.is-active{color:var(--accent);}
+.theme-swatch{
+  width:12px;height:12px;border-radius:50%;
+  border:1.5px solid var(--border3);flex-shrink:0;
+}
+.theme-row.is-active .theme-swatch{border-color:var(--accent);}
+
+/* ─────────────────────────────────────────
+   TOAST
+───────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:36px;left:50%;
+  transform:translateX(-50%) translateY(6px);
+  background:var(--bg3);border:1px solid var(--border3);
+  border-radius:4px;padding:7px 16px;
+  font-size:12px;font-weight:300;color:var(--text2);
+  pointer-events:none;white-space:nowrap;
+  opacity:0;z-index:400;
+  transition:opacity .14s,transform .14s;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ─────────────────────────────────────────
+   ANIMATIONS
+───────────────────────────────────────── */
+@keyframes fade-up{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#titlebar{animation:fade-up .25s ease both;}
+#sidebar  {animation:fade-up .25s .04s ease both;}
+#main     {animation:fade-up .25s .08s ease both;}
+.ni{animation:fade-up .15s ease both;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════ TITLEBAR ══════════ -->
+<div id="titlebar">
+  <div id="tb-brand">
+    <svg id="tb-brand-logo" width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <rect x="1" y="1" width="6" height="14" rx="1.5" fill="var(--accent)" opacity=".85"/>
+      <rect x="9" y="1" width="6" height="8"  rx="1.5" fill="var(--accent)" opacity=".45"/>
+      <rect x="9" y="11" width="6" height="4" rx="1.5" fill="var(--accent)" opacity=".2"/>
+    </svg>
+    <span id="tb-brand-name">nota</span>
+  </div>
+  <div id="tabs-bar">
+    <div id="tabs-scroll"></div>
+    <button id="btn-new-tab" title="New tab (Alt+T)">＋</button>
+  </div>
+  <div id="tb-right">
+    <button class="tb-icon-btn" id="btn-toggle-sb" title="Toggle sidebar (⌘B)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/>
+        <line x1="5.5" y1="1.5" x2="5.5" y2="14.5"/>
+      </svg>
+    </button>
+    <button class="tb-icon-btn" id="btn-palette" title="Command Palette (⌘P)">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <circle cx="7" cy="7" r="5"/>
+        <line x1="10.5" y1="10.5" x2="14.5" y2="14.5"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside id="sidebar">
+  <div id="sb-header">
+    <span class="sb-section-title">Explorer</span>
+    <div class="sb-header-actions">
+      <button class="sb-icon-btn" id="btn-new-note" title="New note (Alt+T)">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="8" y1="2" x2="8" y2="14"/><line x1="2" y1="8" x2="14" y2="8"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div id="sb-search-row">
+    <svg id="sb-search-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/>
+    </svg>
+    <input id="sb-search" type="text" placeholder="filter…" autocomplete="off" spellcheck="false">
+  </div>
+  <div id="notes-list"></div>
+  <div id="sb-empty">
+    <div class="sb-empty-icon">NOTA</div>
+    <div class="sb-empty-text">No notes yet.<br>Press <strong>Alt+T</strong> to create one.</div>
+  </div>
+  <div id="sb-footer">
+    <span id="sb-note-count">0 notes</span>
+    <span id="sb-shortcut-hint"><kbd>⌘P</kbd> palette</span>
+  </div>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<div id="main">
+  <div id="welcome">
+    <div id="wlc-logo">Nota</div>
+    <div id="wlc-sub">a serious writing tool</div>
+    <div class="wlc-grid">
+      <div class="wlc-item"><kbd>⌘P</kbd><span class="wlc-item-label">Command palette</span></div>
+      <div class="wlc-item"><kbd>Alt+T</kbd><span class="wlc-item-label">New note</span></div>
+      <div class="wlc-item"><kbd>Alt+W</kbd><span class="wlc-item-label">Close tab</span></div>
+      <div class="wlc-item"><kbd>F2</kbd><span class="wlc-item-label">Rename note</span></div>
+      <div class="wlc-item"><kbd>Alt+[</kbd><span class="wlc-item-label">Prev tab</span></div>
+      <div class="wlc-item"><kbd>Alt+]</kbd><span class="wlc-item-label">Next tab</span></div>
+    </div>
+  </div>
+  <div id="editor-wrap" class="hidden">
+    <textarea id="cm-ta"></textarea>
+  </div>
+</div>
+
+<!-- ══════════ STATUSBAR ══════════ -->
+<div id="statusbar">
+  <div class="st">
+    <span id="st-save-dot"></span>
+    <span id="st-save-label">—</span>
+  </div>
+  <div class="st has-accent" id="st-note-name">—</div>
+  <div class="st"><span id="st-pos">Ln 1, Col 1</span></div>
+  <div class="st"><span id="st-words" class="st-val">—</span> words</div>
+  <div class="st"><span id="st-chars" class="st-val">—</span> chars</div>
+  <div class="st"><span id="st-read" class="st-val">—</span> min read</div>
+  <div id="st-right">
+    <div class="st clickable" id="st-wrap-btn">wrap: <span id="st-wrap-val" class="st-val">on</span></div>
+    <div class="st clickable" id="st-lines-btn">lines: <span id="st-lines-val" class="st-val">off</span></div>
+    <div class="st clickable" id="st-theme-btn" title="Change theme">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <circle cx="8" cy="8" r="6"/>
+        <path d="M8 2v12M2 8h12"/>
+      </svg>
+      <span id="st-theme-label">void</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<!-- ══════════ COMMAND PALETTE ══════════ -->
+<div id="cp-backdrop">
+  <div id="cp-panel" role="dialog" aria-modal="true">
+    <div id="cp-search-row">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text3)" stroke-width="1.5" stroke-linecap="round">
+        <circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/>
+      </svg>
+      <input id="cp-input" type="text" placeholder="Search commands and notes…" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="cp-results" role="listbox"></div>
+    <div id="cp-empty">No results</div>
+  </div>
+</div>
+
+<!-- ══════════ CONTEXT MENU ══════════ -->
+<div id="ctx">
+  <div class="ctx-row" id="ctx-open">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="1.5" width="10" height="13" rx="1.5"/><line x1="5" y1="6" x2="9" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/><line x1="5" y1="12" x2="7" y2="12"/></svg>
+    Open
+  </div>
+  <div class="ctx-row" id="ctx-new-tab">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1" y="3" width="9" height="8" rx="1.5"/><rect x="6" y="5" width="9" height="8" rx="1.5"/></svg>
+    Open in New Tab
+  </div>
+  <div class="ctx-row" id="ctx-rename">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 13H5l8-8-2.5-2.5-8 8v2.5z"/></svg>
+    Rename
+  </div>
+  <div class="ctx-row" id="ctx-duplicate">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="5" y="1" width="9" height="11" rx="1.5"/><rect x="2" y="4" width="9" height="11" rx="1.5"/></svg>
+    Duplicate
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-row danger" id="ctx-delete">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><polyline points="2,4 14,4"/><path d="M5 4V2.5h6V4"/><rect x="3.5" y="4" width="9" height="10" rx="1"/></svg>
+    Delete
+  </div>
+</div>
+
+<!-- ══════════ THEME PICKER ══════════ -->
+<div id="theme-pop">
+  <div class="theme-row" data-theme="void">    <span class="theme-swatch" style="background:#0d0d0d"></span>Void</div>
+  <div class="theme-row" data-theme="monokai"> <span class="theme-swatch" style="background:#272822"></span>Monokai</div>
+  <div class="theme-row" data-theme="nord">    <span class="theme-swatch" style="background:#2e3440"></span>Nord</div>
+  <div class="theme-row" data-theme="solarized"><span class="theme-swatch" style="background:#002b36"></span>Solarized</div>
+  <div class="theme-row" data-theme="light">   <span class="theme-swatch" style="background:#f9f8f5;border-color:#bbb"></span>Light</div>
+</div>
+
+<!-- ══════════ TOAST ══════════ -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     SCRIPT
+══════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+/* ───────────────────────────────────────────
+   UTILITIES
+─────────────────────────────────────────── */
+const $  = id => document.getElementById(id);
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform||'');
+const MOD = isMac ? '⌘' : 'Ctrl';
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+function debounce(fn,ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; }
+function relTime(ts){
+  const d=Date.now()-ts, s=~~(d/1e3), m=~~(s/60), h=~~(m/60), day=~~(h/24);
+  if(s<10)  return 'just now';
+  if(s<60)  return s+'s ago';
+  if(m<60)  return m+'m ago';
+  if(h<24)  return h+'h ago';
+  if(day<7) return day+'d ago';
+  return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function wordCount(t){ return t.trim().length===0 ? 0 : t.trim().split(/\s+/).length; }
+function fuzzy(needle, haystack){
+  // returns score > 0 if match; higher = better
+  const n=needle.toLowerCase(), h=haystack.toLowerCase();
+  if(h.includes(n)) return 2;
+  let ni=0;
+  for(let hi=0;hi<h.length&&ni<n.length;hi++) if(h[hi]===n[ni]) ni++;
+  return ni===n.length ? 1 : 0;
+}
+
+/* ───────────────────────────────────────────
+   TOAST
+─────────────────────────────────────────── */
+let _toastTimer = null;
+function showToast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(()=> el.classList.remove('show'), 2200);
+}
+
+/* ───────────────────────────────────────────
+   STORAGE
+─────────────────────────────────────────── */
+const STORE_KEY = 'nota_v3';
+function storageGet(){
+  try{ const r=localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; }
+  catch(e){ return null; }
+}
+function storageSet(data){
+  try{ localStorage.setItem(STORE_KEY,JSON.stringify(data)); return true; }
+  catch(e){ showToast('⚠ storage full — changes may not be saved'); return false; }
+}
+
+/* ───────────────────────────────────────────
+   STATE
+   Single authoritative state object.
+   NEVER mutate directly — use the provided
+   functions. All persisted via storageSet().
+─────────────────────────────────────────── */
+const DEFAULT_STATE = {
+  notes:           [],
+  tabs:            [],
+  activeTabId:     null,
+  theme:           'void',
+  wrapLines:       true,
+  showLines:       false,
+  untitledCounter: 0,   // monotonic, never resets
+};
+
+let S = Object.assign({},DEFAULT_STATE);
+
+function loadState(){
+  const saved = storageGet();
+  if(!saved){ return; }
+  // Merge carefully — unknown keys from future versions are ignored
+  if(Array.isArray(saved.notes))   S.notes       = saved.notes;
+  if(Array.isArray(saved.tabs))    S.tabs         = saved.tabs;
+  if(saved.activeTabId != null)    S.activeTabId  = saved.activeTabId;
+  if(typeof saved.theme==='string')S.theme        = saved.theme;
+  if(typeof saved.wrapLines==='boolean') S.wrapLines = saved.wrapLines;
+  if(typeof saved.showLines==='boolean') S.showLines = saved.showLines;
+  if(typeof saved.untitledCounter==='number') S.untitledCounter = saved.untitledCounter;
+  // Integrity: remove tabs referencing deleted notes
+  S.tabs = S.tabs.filter(t => S.notes.some(n=>n.id===t.noteId));
+  if(!S.tabs.some(t=>t.tabId===S.activeTabId)) S.activeTabId = S.tabs[0]?.tabId ?? null;
+}
+
+function persist(){
+  // Always flush CM content into active note before persisting
+  const at = activeTab();
+  if(at){
+    const n = note(at.noteId);
+    if(n) n.body = cm.getValue();
+  }
+  storageSet(S);
+}
+
+function note(id){ return S.notes.find(n=>n.id===id) ?? null; }
+function activeTab(){ return S.tabs.find(t=>t.tabId===S.activeTabId) ?? null; }
+function activeNote(){ const t=activeTab(); return t ? note(t.noteId) : null; }
+
+/* ───────────────────────────────────────────
+   CODEMIRROR — single instance, swapped per tab
+─────────────────────────────────────────── */
+const cm = CodeMirror.fromTextArea($('cm-ta'), {
+  mode: 'markdown',
+  lineWrapping: true,
+  lineNumbers: false,
+  styleActiveLine: true,
+  placeholder: 'start writing…',
+  extraKeys: {
+    'Enter': 'newlineAndIndentContinueMarkdownList',
+    'Tab': (cm)=>{
+      if(cm.somethingSelected()){
+        cm.indentSelection('add');
+      } else {
+        cm.replaceSelection('  ', 'end'); // 2-space soft tab
+      }
+    },
+    'Shift-Tab': (cm)=> cm.indentSelection('subtract'),
+  },
+  viewportMargin: Infinity,
+  indentUnit: 2,
+  electricChars: false,
+});
+
+// Per-tab CM state cache: tabId → {scrollTop, cursorLine, cursorCh, history, generation}
+const tabCache = new Map();
+
+function saveCMStateForTab(tabId){
+  if(!tabId) return;
+  const info = cm.getScrollInfo();
+  const cur  = cm.getCursor();
+  tabCache.set(tabId, {
+    scrollTop:  info.top,
+    cursorLine: cur.line,
+    cursorCh:   cur.ch,
+    history:    cm.getHistory(),
+    generation: cm.changeGeneration(),
+  });
+}
+
+function restoreCMStateForTab(tabId){
+  const cached = tabCache.get(tabId);
+  if(!cached) return;
+  cm.setHistory(cached.history);
+  cm.setCursor({line: cached.cursorLine, ch: cached.cursorCh});
+  cm.scrollTo(0, cached.scrollTop);
+}
+
+function isTabDirty(tabId){
+  const cached = tabCache.get(tabId);
+  if(!cached) return false;
+  return !cm.isClean(cached.generation);
+}
+
+/* ───────────────────────────────────────────
+   TAB MANAGEMENT
+   Tabs use stable tabId strings, never indices.
+─────────────────────────────────────────── */
+function openNote(noteId, opts={}){
+  const {newTab=false} = opts;
+  // If note is already open in a tab and we're not forcing a new tab, switch to it
+  if(!newTab){
+    const existing = S.tabs.find(t=>t.noteId===noteId);
+    if(existing){ switchToTab(existing.tabId); return; }
+  }
+  commitActiveTab(); // flush current before switching
+  const tabId = uid();
+  S.tabs.push({tabId, noteId});
+  S.activeTabId = tabId;
+  loadTabIntoEditor(tabId);
+  renderTabs();
+  renderNotesList();
+  persist();
+}
+
+function switchToTab(tabId){
+  if(tabId===S.activeTabId) return;
+  commitActiveTab();
+  S.activeTabId = tabId;
+  loadTabIntoEditor(tabId);
+  renderTabs();
+  renderNotesList();
+}
+
+function closeTab(tabId){
+  commitActiveTab(); // always flush before closing
+  const idx = S.tabs.findIndex(t=>t.tabId===tabId);
+  if(idx===-1) return;
+  tabCache.delete(tabId);
+  S.tabs.splice(idx,1);
+  if(S.tabs.length===0){
+    S.activeTabId = null;
+    showWelcome();
+    renderTabs();
+    renderNotesList();
+    persist();
+    return;
+  }
+  // Pick best adjacent tab
+  const nextIdx = clamp(idx, 0, S.tabs.length-1);
+  S.activeTabId = S.tabs[nextIdx].tabId;
+  loadTabIntoEditor(S.activeTabId);
+  renderTabs();
+  renderNotesList();
+  persist();
+}
+
+function commitActiveTab(){
+  // Write CM value into the note; save CM visual state
+  if(!S.activeTabId) return;
+  const at = activeTab();
+  if(!at) return;
+  const n = note(at.noteId);
+  if(n){
+    const val = cm.getValue();
+    if(n.body !== val){
+      n.body = val;
+      n.modified = Date.now();
+    }
+  }
+  saveCMStateForTab(S.activeTabId);
+}
+
+function loadTabIntoEditor(tabId){
+  const tab = S.tabs.find(t=>t.tabId===tabId);
+  if(!tab){ showWelcome(); return; }
+  const n = note(tab.noteId);
+  if(!n){ showWelcome(); return; }
+
+  showEditorPanel();
+  // Suppress change events while loading
+  cm.off('change', onCMChange);
+
+  const hasCached = tabCache.has(tabId);
+  if(!hasCached){
+    // First time loading this tab
+    cm.setValue(n.body || '');
+    cm.clearHistory();
+    // Mark as clean at this generation
+    tabCache.set(tabId, {
+      scrollTop: 0,
+      cursorLine: n.body ? cm.lineCount()-1 : 0,
+      cursorCh: 0,
+      history: cm.getHistory(),
+      generation: cm.changeGeneration(),
+    });
+    cm.setCursor(cm.lineCount()-1, 0);
+    cm.scrollTo(0,0);
+  } else {
+    // Restore from cache — content may have changed if note was edited in another tab
+    cm.setValue(n.body || '');
+    restoreCMStateForTab(tabId);
+  }
+
+  cm.on('change', onCMChange);
+  setSaveStatus(isTabDirty(tabId) ? 'dirty' : 'saved');
+  updateStats();
+  updateStatusNoteName(noteTitleForDisplay(n));
+  // schedule focus to avoid layout jank
+  requestAnimationFrame(()=>cm.focus());
+}
+
+/* ───────────────────────────────────────────
+   EDITOR PANEL VISIBILITY
+─────────────────────────────────────────── */
+function showWelcome(){
+  $('welcome').classList.remove('hidden');
+  $('editor-wrap').classList.add('hidden');
+  setSaveStatus('idle');
+  updateStatusNoteName('—');
+  resetStats();
+}
+function showEditorPanel(){
+  $('welcome').classList.add('hidden');
+  $('editor-wrap').classList.remove('hidden');
+}
+
+/* ───────────────────────────────────────────
+   AUTOSAVE
+─────────────────────────────────────────── */
+let saveTimer = null;
+const AUTOSAVE_MS = 700;
+
+function onCMChange(){
+  const tab = activeTab(); if(!tab) return;
+  setSaveStatus('dirty');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    commitActiveTab();
+    // Derive title from first line of content
+    const n = note(tab.noteId);
+    if(n){
+      const derived = deriveTitleFromBody(n.body);
+      // Only update statusbar display — stored title (untitled-N) stays as fallback
+      updateStatusNoteName(derived || n.title);
+    }
+    setSaveStatus(isTabDirty(S.activeTabId) ? 'dirty' : 'saved');
+    renderTabs();
+    updateStats();
+    refreshNoteItemInList(tab.noteId);
+    persist();
+  }, AUTOSAVE_MS);
+  updateStats();
+}
+
+cm.on('change', onCMChange);
+cm.on('cursorActivity', ()=>{
+  const c = cm.getCursor();
+  $('st-pos').textContent = `Ln ${c.line+1}, Col ${c.ch+1}`;
+});
+
+/* ───────────────────────────────────────────
+   SAVE STATUS UI
+─────────────────────────────────────────── */
+function setSaveStatus(s){
+  const dot = $('st-save-dot'), lbl = $('st-save-label');
+  dot.className = s==='dirty' ? 'is-dirty' : s==='saved' ? 'is-saved' : '';
+  lbl.textContent = s==='dirty' ? 'unsaved' : s==='saved' ? 'saved' : '—';
+}
+
+/* ───────────────────────────────────────────
+   STATS
+─────────────────────────────────────────── */
+function updateStats(){
+  const tab = activeTab(); if(!tab){ resetStats(); return; }
+  const val = cm.getValue();
+  const w = wordCount(val);
+  $('st-words').textContent = w.toLocaleString();
+  $('st-chars').textContent = val.length.toLocaleString();
+  $('st-read').textContent  = Math.max(1, Math.ceil(w/200));
+}
+function resetStats(){
+  $('st-words').textContent = '—';
+  $('st-chars').textContent = '—';
+  $('st-read').textContent  = '—';
+  $('st-pos').textContent   = 'Ln 1, Col 1';
+}
+function updateStatusNoteName(title){
+  $('st-note-name').textContent = title || 'untitled';
+}
+
+/* ───────────────────────────────────────────
+   TITLE DERIVATION
+   Display title = first non-empty line of body,
+   stripped of markdown punctuation.
+   Falls back to the stored untitled-N name.
+─────────────────────────────────────────── */
+function deriveTitleFromBody(body){
+  if(!body) return null;
+  const firstLine = body.split('\n').find(l => l.trim().length > 0);
+  if(!firstLine) return null;
+  const stripped = firstLine
+    .replace(/^#+\s*/,'')
+    .replace(/^[-*>]\s*/,'')
+    .replace(/^\d+\.\s*/,'')
+    .replace(/[*_`~[\]]/g,'')
+    .trim();
+  return stripped.length > 0 ? stripped.slice(0, 60) : null;
+}
+
+function nextUntitledName(){
+  // Monotonic counter — never resets, never duplicates,
+  // even after notes are renamed or deleted.
+  const n = S.untitledCounter;
+  S.untitledCounter++;
+  return `untitled-${n}`;
+}
+
+function noteTitleForDisplay(n){
+  return deriveTitleFromBody(n.body) || n.title;
+}
+
+/* ───────────────────────────────────────────
+   NOTE CRUD
+─────────────────────────────────────────── */
+function createNote(opts={}){
+  const {inNewTab=false} = opts;
+  const n = {
+    id: uid(),
+    title: nextUntitledName(),
+    body: '',
+    created: Date.now(),
+    modified: Date.now(),
+  };
+  S.notes.unshift(n);
+  persist();
+  renderNotesList();
+  openNote(n.id, {newTab: inNewTab});
+  // Focus goes straight to editor — no rename prompt
+  return n;
+}
+
+function duplicateNote(srcId){
+  const src = note(srcId); if(!src) return;
+  const n = {
+    id: uid(),
+    title: src.title + ' (copy)',
+    body: src.body,
+    created: Date.now(),
+    modified: Date.now(),
+  };
+  const idx = S.notes.findIndex(x=>x.id===srcId);
+  S.notes.splice(idx+1,0,n);
+  persist();
+  renderNotesList();
+  openNote(n.id);
+  showToast('Note duplicated');
+}
+
+function deleteNote(noteId){
+  // Close all tabs that have this note open
+  const tabsToClose = S.tabs.filter(t=>t.noteId===noteId).map(t=>t.tabId);
+  tabsToClose.forEach(tid=>{
+    tabCache.delete(tid);
+    S.tabs = S.tabs.filter(t=>t.tabId!==tid);
+  });
+  // Fix active tab
+  if(!S.tabs.some(t=>t.tabId===S.activeTabId)){
+    S.activeTabId = S.tabs[0]?.tabId ?? null;
+  }
+  S.notes = S.notes.filter(n=>n.id!==noteId);
+  persist();
+  renderNotesList();
+  renderTabs();
+  if(S.activeTabId) loadTabIntoEditor(S.activeTabId);
+  else showWelcome();
+  showToast('Note deleted');
+}
+
+function renameNote(noteId, newTitle){
+  const n = note(noteId); if(!n) return;
+  const title = newTitle.trim() || 'untitled';
+  n.title = title;
+  n.modified = Date.now();
+  persist();
+  renderNotesList();
+  renderTabs();
+  // update statusbar if this is the active note
+  const at = activeTab();
+  if(at && at.noteId===noteId) updateStatusNoteName(title);
+}
+
+/* ───────────────────────────────────────────
+   RENAME UX — inline input in sidebar
+─────────────────────────────────────────── */
+function promptRename(noteId){
+  const item = document.querySelector(`.ni[data-note-id="${noteId}"]`);
+  if(item) startSidebarRename(item, noteId);
+}
+
+function startSidebarRename(item, noteId){
+  const n = note(noteId); if(!n) return;
+  const nameEl = item.querySelector('.ni-name');
+  if(!nameEl || item.querySelector('.ni-rename')) return; // already renaming
+
+  const inp = document.createElement('input');
+  inp.className = 'ni-rename';
+  inp.type = 'text';
+  inp.value = n.title;
+  nameEl.replaceWith(inp);
+  inp.focus();
+  inp.select();
+
+  let committed = false;
+  function commit(){
+    if(committed) return;
+    committed = true;
+    renameNote(noteId, inp.value);
+    // renderNotesList will rebuild the DOM, so no need to restore nameEl
+  }
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('keydown', e=>{
+    if(e.key==='Enter')  { e.preventDefault(); inp.blur(); }
+    if(e.key==='Escape') { committed=true; inp.value=n.title; inp.blur(); renderNotesList(); }
+    e.stopPropagation();
+  });
+}
+
+/* ───────────────────────────────────────────
+   RENDER TABS
+─────────────────────────────────────────── */
+function renderTabs(){
+  const scroll = $('tabs-scroll');
+  // Keyed update: build a map of existing tab elements
+  const existing = new Map();
+  scroll.querySelectorAll('.tab').forEach(el=>existing.set(el.dataset.tabId,el));
+
+  const toKeep = new Set(S.tabs.map(t=>t.tabId));
+  // Remove stale
+  existing.forEach((el,id)=>{ if(!toKeep.has(id)) el.remove(); });
+
+  S.tabs.forEach((tab,i)=>{
+    const n = note(tab.noteId);
+    const title = n ? noteTitleForDisplay(n) : 'deleted';
+    const isDirty = isTabDirty(tab.tabId);
+    const isActive = tab.tabId===S.activeTabId;
+
+    let el = existing.get(tab.tabId);
+    if(!el){
+      el = document.createElement('div');
+      el.className = 'tab';
+      el.dataset.tabId = tab.tabId;
+      el.innerHTML = `
+        <svg class="tab-file-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M4 1.5h5.5l3 3V14a.5.5 0 01-.5.5H4a.5.5 0 01-.5-.5V2a.5.5 0 01.5-.5z"/>
+          <polyline points="9.5,1.5 9.5,4.5 12.5,4.5"/>
+        </svg>
+        <span class="tab-name"></span>
+        <span class="tab-dirty-dot" title="Unsaved changes"></span>
+        <span class="tab-close-btn" title="Close (⌘W)">
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/>
+          </svg>
+        </span>`;
+      // Click to switch
+      el.addEventListener('click', e=>{
+        if(e.target.closest('.tab-close-btn')) return;
+        switchToTab(tab.tabId);
+      });
+      // Middle-click to close
+      el.addEventListener('auxclick', e=>{
+        if(e.button===1){ e.preventDefault(); closeTab(tab.tabId); }
+      });
+      // Close button
+      el.querySelector('.tab-close-btn').addEventListener('click', e=>{
+        e.stopPropagation();
+        closeTab(tab.tabId);
+      });
+      // Double-click tab name to rename
+      el.querySelector('.tab-name').addEventListener('dblclick', e=>{
+        e.stopPropagation();
+        if(n) promptRenameViaTab(tab.tabId, n.id);
+      });
+      scroll.appendChild(el);
+    }else{
+      // Reorder if needed
+      const children = Array.from(scroll.children);
+      if(children.indexOf(el)!==i) scroll.insertBefore(el, children[i]||null);
+    }
+    // Update mutable parts
+    el.querySelector('.tab-name').textContent = title;
+    el.classList.toggle('is-active', isActive);
+    el.classList.toggle('is-dirty',  isDirty);
+  });
+
+  // Scroll active tab into view
+  const activeEl = scroll.querySelector('.tab.is-active');
+  if(activeEl) activeEl.scrollIntoView({inline:'nearest',block:'nearest'});
+}
+
+function promptRenameViaTab(tabId, noteId){
+  // switch to this tab first
+  if(tabId!==S.activeTabId) switchToTab(tabId);
+  // then rename via sidebar item
+  requestAnimationFrame(()=> promptRename(noteId));
+}
+
+/* ───────────────────────────────────────────
+   RENDER SIDEBAR NOTES LIST
+   Uses keyed updates to avoid full DOM rebuilds
+   which would reset hold-to-delete timers etc.
+─────────────────────────────────────────── */
+let sbFilter = '';
+const sbSearchDebounced = debounce(q=>{ sbFilter=q; renderNotesList(); }, 120);
+$('sb-search').addEventListener('input', e=> sbSearchDebounced(e.target.value.toLowerCase()));
+
+function getSortedNotes(){
+  let list = [...S.notes].sort((a,b)=>b.modified-a.modified);
+  if(sbFilter) list = list.filter(n=>
+    n.title.toLowerCase().includes(sbFilter) ||
+    n.body.toLowerCase().includes(sbFilter)
+  );
+  return list;
+}
+
+function renderNotesList(){
+  const list = $('notes-list'), empty = $('sb-empty');
+  const activeNoteId = activeTab()?.noteId ?? null;
+  const sorted = getSortedNotes();
+
+  $('sb-note-count').textContent = `${S.notes.length} note${S.notes.length!==1?'s':''}`;
+  empty.classList.toggle('show', sorted.length===0);
+  list.style.display = sorted.length===0 ? 'none' : '';
+
+  const existing = new Map();
+  list.querySelectorAll('.ni').forEach(el=>existing.set(el.dataset.noteId,el));
+  const toKeep = new Set(sorted.map(n=>n.id));
+  existing.forEach((el,id)=>{ if(!toKeep.has(id)) el.remove(); });
+
+  sorted.forEach((n, i)=>{
+    const isActive = n.id === activeNoteId;
+    const preview  = n.body.replace(/[#*`_~\[\]>]/g,'').replace(/\n+/g,' ').trim().slice(0,60);
+    const isOpen   = S.tabs.some(t=>t.noteId===n.id);
+
+    let el = existing.get(n.id);
+    if(!el){
+      el = document.createElement('div');
+      el.className = 'ni';
+      el.dataset.noteId = n.id;
+      el.style.animationDelay = `${i*18}ms`;
+      el.innerHTML = `
+        <div class="ni-name"></div>
+        <div class="ni-preview"></div>
+        <div class="ni-meta"></div>
+        <button class="ni-del" title="Hold to delete" aria-label="Delete note">
+          <div class="ni-del-progress"></div>
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/>
+          </svg>
+        </button>`;
+
+      el.addEventListener('click', e=>{
+        if(e.target.closest('.ni-del,.ni-rename')) return;
+        openNote(n.id);
+      });
+      el.querySelector('.ni-name').addEventListener('dblclick', e=>{
+        e.stopPropagation();
+        startSidebarRename(el, n.id);
+      });
+      el.addEventListener('contextmenu', e=>{
+        e.preventDefault();
+        showCtxMenu(e.clientX, e.clientY, n.id, el);
+      });
+      wireHoldDelete(el.querySelector('.ni-del'), n.id);
+      list.appendChild(el);
+    } else {
+      // Reorder
+      const children = Array.from(list.children);
+      if(children.indexOf(el)!==i) list.insertBefore(el, children[i]||null);
+    }
+    // Update content
+    el.querySelector('.ni-name').textContent = (isOpen ? '● ' : '') + noteTitleForDisplay(n);
+    el.querySelector('.ni-preview').textContent = preview;
+    el.querySelector('.ni-meta').textContent = relTime(n.modified);
+    el.classList.toggle('is-active', isActive);
+  });
+}
+
+function refreshNoteItemInList(noteId){
+  const el = document.querySelector(`.ni[data-note-id="${noteId}"]`);
+  if(!el) return;
+  const n = note(noteId); if(!n) return;
+  const preview = n.body.replace(/[#*`_~\[\]>]/g,'').replace(/\n+/g,' ').trim().slice(0,60);
+  el.querySelector('.ni-name').textContent = (S.tabs.some(t=>t.noteId===n.id) ? '● ' : '') + noteTitleForDisplay(n);
+  el.querySelector('.ni-preview').textContent = preview;
+  el.querySelector('.ni-meta').textContent = relTime(n.modified);
+}
+
+/* ───────────────────────────────────────────
+   HOLD-TO-DELETE
+   Uses AbortController so event listeners are
+   cleaned up properly when item is removed.
+─────────────────────────────────────────── */
+function wireHoldDelete(btn, noteId){
+  const HOLD_MS = 700;
+  let timer = null;
+  let ac = null;
+
+  btn.addEventListener('mousedown', e=>{
+    e.stopPropagation();
+    if(ac) ac.abort();
+    ac = new AbortController();
+    const sig = {signal: ac.signal};
+    const prog = btn.querySelector('.ni-del-progress');
+    prog.style.transition = `width ${HOLD_MS}ms linear`;
+    prog.style.width = '100%';
+    timer = setTimeout(()=> deleteNote(noteId), HOLD_MS);
+    document.addEventListener('mouseup', ()=>{
+      clearTimeout(timer);
+      prog.style.transition = 'none';
+      prog.style.width = '0%';
+      if(ac){ac.abort();ac=null;}
+    }, sig);
+  });
+}
+
+/* ───────────────────────────────────────────
+   CONTEXT MENU
+─────────────────────────────────────────── */
+let ctxState = {noteId:null, item:null};
+
+function showCtxMenu(x, y, noteId, item){
+  ctxState = {noteId, item};
+  const m = $('ctx');
+  // Viewport-safe positioning
+  const menuW=170, menuH=160;
+  const left = clamp(x, 4, window.innerWidth  - menuW - 4);
+  const top  = clamp(y, 4, window.innerHeight - menuH - 4);
+  m.style.left = left+'px';
+  m.style.top  = top+'px';
+  m.classList.add('show');
+}
+function hideCtxMenu(){ $('ctx').classList.remove('show'); }
+
+$('ctx-open')     .addEventListener('click',()=>{ if(ctxState.noteId) openNote(ctxState.noteId); hideCtxMenu(); });
+$('ctx-new-tab')  .addEventListener('click',()=>{ if(ctxState.noteId) openNote(ctxState.noteId,{newTab:true}); hideCtxMenu(); });
+$('ctx-rename')   .addEventListener('click',()=>{ if(ctxState.noteId&&ctxState.item) startSidebarRename(ctxState.item,ctxState.noteId); hideCtxMenu(); });
+$('ctx-duplicate').addEventListener('click',()=>{ if(ctxState.noteId) duplicateNote(ctxState.noteId); hideCtxMenu(); });
+$('ctx-delete')   .addEventListener('click',()=>{ if(ctxState.noteId) deleteNote(ctxState.noteId); hideCtxMenu(); });
+
+/* ───────────────────────────────────────────
+   THEME
+─────────────────────────────────────────── */
+function applyTheme(name){
+  S.theme = name;
+  document.documentElement.setAttribute('data-theme', name);
+  $('st-theme-label').textContent = name;
+  document.querySelectorAll('.theme-row').forEach(el=>{
+    el.classList.toggle('is-active', el.dataset.theme===name);
+  });
+  persist();
+}
+
+function showThemePop(){
+  const pop = $('theme-pop');
+  const btn = $('st-theme-btn');
+  const rect = btn.getBoundingClientRect();
+  pop.style.right  = (window.innerWidth - rect.right)+'px';
+  pop.style.bottom = (window.innerHeight - rect.top + 4)+'px';
+  pop.classList.add('show');
+}
+function hideThemePop(){ $('theme-pop').classList.remove('show'); }
+
+$('st-theme-btn').addEventListener('click', e=>{ e.stopPropagation(); showThemePop(); });
+document.querySelectorAll('.theme-row').forEach(el=>{
+  el.addEventListener('click', e=>{
+    e.stopPropagation();
+    applyTheme(el.dataset.theme);
+    hideThemePop();
+  });
+});
+
+/* ───────────────────────────────────────────
+   SETTINGS TOGGLES
+─────────────────────────────────────────── */
+function toggleWrap(){
+  S.wrapLines = !S.wrapLines;
+  cm.setOption('lineWrapping', S.wrapLines);
+  $('st-wrap-val').textContent = S.wrapLines ? 'on' : 'off';
+  persist();
+}
+function toggleLines(){
+  S.showLines = !S.showLines;
+  cm.setOption('lineNumbers', S.showLines);
+  $('st-lines-val').textContent = S.showLines ? 'on' : 'off';
+  persist();
+}
+function toggleSidebar(){
+  $('app').classList.toggle('sb-hidden');
+}
+
+$('st-wrap-btn') .addEventListener('click', toggleWrap);
+$('st-lines-btn').addEventListener('click', toggleLines);
+$('btn-toggle-sb').addEventListener('click', toggleSidebar);
+$('btn-new-note').addEventListener('click', ()=> createNote());
+$('btn-new-tab') .addEventListener('click', ()=> createNote({inNewTab:true}));
+$('btn-palette') .addEventListener('click', openPalette);
+
+/* ───────────────────────────────────────────
+   COMMAND PALETTE
+─────────────────────────────────────────── */
+let cpSelectedIdx = 0;
+let cpItems = []; // flat list of rendered items for keyboard nav
+
+const COMMANDS = [
+  {label:'New Note',           desc:'Create a blank note',              kbd:['Alt+T'],    icon:'M8 2v12M2 8h12',                                       action:()=>createNote()},
+  {label:'Close Tab',          desc:'Close the current tab',            kbd:['Alt+W'],    icon:'M2 2l12 12M14 2L2 14',                                  action:()=>{ if(S.activeTabId) closeTab(S.activeTabId); }},
+  {label:'Rename Note',        desc:'Rename the active note',           kbd:['F2'],       icon:'M2.5 13.5h2.5l7-7-2.5-2.5-7 7v2.5z',                   action:()=>{ const at=activeTab(); if(at) promptRename(at.noteId); }},
+  {label:'Next Tab',           desc:'Switch to next tab',               kbd:['Alt+]'],    icon:'M3 8h10M9 4l4 4-4 4',                                   action:()=>cycleTab(1)},
+  {label:'Previous Tab',       desc:'Switch to previous tab',           kbd:['Alt+['],    icon:'M13 8H3M7 4L3 8l4 4',                                   action:()=>cycleTab(-1)},
+  {label:'Toggle Sidebar',     desc:'Show or hide the sidebar',         kbd:[],           icon:'M1.5 1.5h13v13h-13zM5.5 1.5v13',                       action:toggleSidebar},
+  {label:'Toggle Word Wrap',   desc:'Toggle line wrapping in editor',   kbd:[],           icon:'M2 5h12M2 8h9a3 3 0 010 6H8m0 0l2-2m-2 2l2 2',         action:toggleWrap},
+  {label:'Toggle Line Numbers',desc:'Show or hide line numbers',        kbd:[],           icon:'M3 4h1M3 8h1M3 12h1M6 4h6M6 8h6M6 12h4',               action:toggleLines},
+  {label:'Theme: Void',        desc:'Dark minimal',                     kbd:[],           icon:'M8 1a7 7 0 100 14A7 7 0 008 1z',                        action:()=>applyTheme('void')},
+  {label:'Theme: Monokai',     desc:'Classic dark',                     kbd:[],           icon:'M8 1a7 7 0 100 14A7 7 0 008 1z',                        action:()=>applyTheme('monokai')},
+  {label:'Theme: Nord',        desc:'Arctic blue',                      kbd:[],           icon:'M8 1a7 7 0 100 14A7 7 0 008 1z',                        action:()=>applyTheme('nord')},
+  {label:'Theme: Solarized',   desc:'Teal dark',                        kbd:[],           icon:'M8 1a7 7 0 100 14A7 7 0 008 1z',                        action:()=>applyTheme('solarized')},
+  {label:'Theme: Light',       desc:'Clean light',                      kbd:[],           icon:'M8 1a7 7 0 100 14A7 7 0 008 1z',                        action:()=>applyTheme('light')},
+];
+
+function openPalette(){
+  $('cp-backdrop').classList.add('open');
+  $('cp-input').value = '';
+  renderPalette('');
+  requestAnimationFrame(()=>$('cp-input').focus());
+}
+function closePalette(){
+  $('cp-backdrop').classList.remove('open');
+  // Return focus to editor if a tab is open
+  if(S.activeTabId) requestAnimationFrame(()=>cm.focus());
+}
+
+function renderPalette(q){
+  const results = $('cp-results');
+  const empty   = $('cp-empty');
+  results.innerHTML = '';
+  cpItems = [];
+  const lq = q.toLowerCase().trim();
+
+  // Commands section
+  const cmds = COMMANDS.filter(c=> !lq || fuzzy(lq, c.label)>0 || fuzzy(lq, c.desc)>0);
+  if(cmds.length){
+    const grp = document.createElement('div');
+    grp.innerHTML = `<div class="cp-group-label">Commands</div>`;
+    cmds.forEach(cmd=>{
+      const el = makePaletteRow(cmd.label, cmd.desc, cmd.icon, cmd.kbd, ()=>{ cmd.action(); closePalette(); });
+      grp.appendChild(el);
+      cpItems.push(el);
+    });
+    results.appendChild(grp);
+  }
+
+  // Notes section
+  const noteResults = [...S.notes]
+    .map(n=>({n, score: lq ? Math.max(fuzzy(lq,n.title), fuzzy(lq,n.body)) : 2}))
+    .filter(x=>x.score>0)
+    .sort((a,b)=>{ if(b.score!==a.score) return b.score-a.score; return b.n.modified-a.n.modified; })
+    .slice(0,8)
+    .map(x=>x.n);
+
+  if(noteResults.length){
+    const grp = document.createElement('div');
+    grp.innerHTML = `<div class="cp-group-label">Notes</div>`;
+    noteResults.forEach(n=>{
+      const el = makePaletteRow(
+        n.title||'untitled',
+        relTime(n.modified),
+        'M4 1.5h5.5l3 3V14a.5.5 0 01-.5.5H4a.5.5 0 01-.5-.5V2a.5.5 0 01.5-.5z M9.5 1.5v3h3',
+        [],
+        ()=>{ openNote(n.id); closePalette(); }
+      );
+      grp.appendChild(el);
+      cpItems.push(el);
+    });
+    results.appendChild(grp);
+  }
+
+  const hasResults = cmds.length > 0 || noteResults.length > 0;
+  empty.classList.toggle('show', !hasResults);
+  results.style.display = hasResults ? '' : 'none';
+
+  cpSelectedIdx = 0;
+  updatePaletteSelection();
+}
+
+function makePaletteRow(label, desc, iconPath, kbds, action){
+  const el = document.createElement('div');
+  el.className = 'cp-row';
+  el.setAttribute('role','option');
+  el.innerHTML = `
+    <div class="cp-row-icon">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${iconPath}"/>
+      </svg>
+    </div>
+    <div class="cp-row-body">
+      <div class="cp-row-label">${esc(label)}</div>
+      <div class="cp-row-desc">${esc(desc)}</div>
+    </div>
+    ${kbds.length ? `<div class="cp-row-kbds">${kbds.map(k=>`<kbd>${esc(k)}</kbd>`).join('')}</div>` : ''}`;
+  el.addEventListener('mouseenter', ()=>{
+    cpSelectedIdx = cpItems.indexOf(el);
+    updatePaletteSelection();
+  });
+  el.addEventListener('click', ()=> action());
+  return el;
+}
+
+function updatePaletteSelection(){
+  cpItems.forEach((el,i)=>{ el.classList.toggle('is-selected', i===cpSelectedIdx); });
+  const sel = cpItems[cpSelectedIdx];
+  if(sel) sel.scrollIntoView({block:'nearest'});
+}
+
+$('cp-input').addEventListener('input', e=> renderPalette(e.target.value));
+$('cp-input').addEventListener('keydown', e=>{
+  switch(e.key){
+    case 'ArrowDown': e.preventDefault(); cpSelectedIdx=clamp(cpSelectedIdx+1,0,cpItems.length-1); updatePaletteSelection(); break;
+    case 'ArrowUp':   e.preventDefault(); cpSelectedIdx=clamp(cpSelectedIdx-1,0,cpItems.length-1); updatePaletteSelection(); break;
+    case 'Enter':     e.preventDefault(); cpItems[cpSelectedIdx]?.click(); break;
+    case 'Escape':    closePalette(); break;
+  }
+});
+$('cp-backdrop').addEventListener('click', e=>{ if(e.target===$('cp-backdrop')) closePalette(); });
+
+/* ───────────────────────────────────────────
+   KEYBOARD SHORTCUTS
+   
+   Deliberately avoided browser conflicts:
+   ⌘W  → closes browser tab        → use Alt+W
+   ⌘T  → opens browser tab         → use Alt+T  
+   ⌘R  → reloads page               → use F2 (industry standard rename)
+   ⌘N  → sometimes opens window     → kept, preventDefault works when app is focused
+   ⌘P  → browser print              → kept, preventDefault works
+   ⌘B  → no common conflict         → kept
+─────────────────────────────────────────── */
+document.addEventListener('keydown', e=>{
+  const mod    = e.metaKey || e.ctrlKey;
+  const alt    = e.altKey;
+  const shift  = e.shiftKey;
+  const target = e.target;
+  const inInput = target.tagName==='INPUT' || target.tagName==='TEXTAREA' || target.contentEditable==='true';
+  const paletteOpen = $('cp-backdrop').classList.contains('open');
+
+  if(paletteOpen) return; // palette handles its own keys
+
+  // ── ⌘P / Ctrl+P — command palette ───────────────────────────────────────
+  // preventDefault() reliably intercepts the print dialog on keydown.
+  // This is established precedent (VSCode, Linear, Figma all do this).
+  if(mod && !alt && !shift && e.key==='p'){
+    e.preventDefault(); openPalette(); return;
+  }
+
+  // ── Alt+T — new note ─────────────────────────────────────────────────────
+  // Alt+T has no browser binding on Mac or Windows in Chrome/Firefox/Safari.
+  if(alt && !mod && !shift && e.key==='t'){
+    e.preventDefault(); createNote(); return;
+  }
+
+  // ── Shortcuts that must not fire while typing in an input ────────────────
+  if(inInput) return;
+
+  // ── Alt+W — close active tab ─────────────────────────────────────────────
+  if(alt && !mod && !shift && e.key==='w'){
+    e.preventDefault();
+    if(S.activeTabId) closeTab(S.activeTabId);
+    return;
+  }
+
+  // ── F2 — rename ───────────────────────────────────────────────────────────
+  // F2 = rename in every IDE, Windows Explorer, macOS. Zero browser conflict.
+  if(!mod && !alt && e.key==='F2'){
+    e.preventDefault();
+    const at = activeTab(); if(at) promptRename(at.noteId);
+    return;
+  }
+
+  // ── Alt+[ / Alt+] — cycle tabs ────────────────────────────────────────────
+  // No browser conflict on Chrome, Firefox, or Safari on Mac or Windows.
+  if(alt && !mod && e.key==='['){  e.preventDefault(); cycleTab(-1); return; }
+  if(alt && !mod && e.key===']'){  e.preventDefault(); cycleTab(1);  return; }
+
+  // ── Escape — clear sidebar search ────────────────────────────────────────
+  if(e.key==='Escape' && sbFilter){
+    $('sb-search').value=''; sbFilter=''; renderNotesList();
+  }
+});
+
+function cycleTab(dir){
+  if(S.tabs.length<2) return;
+  const idx = S.tabs.findIndex(t=>t.tabId===S.activeTabId);
+  const next = (idx + dir + S.tabs.length) % S.tabs.length;
+  switchToTab(S.tabs[next].tabId);
+}
+
+/* ───────────────────────────────────────────
+   GLOBAL DISMISS — one listener, handles all
+─────────────────────────────────────────── */
+document.addEventListener('click', ()=>{
+  hideCtxMenu();
+  hideThemePop();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    hideCtxMenu();
+    hideThemePop();
+  }
+});
+
+/* ───────────────────────────────────────────
+   RELATIVE TIME REFRESH
+─────────────────────────────────────────── */
+setInterval(()=>{
+  document.querySelectorAll('.ni').forEach(el=>{
+    const n = note(el.dataset.noteId); if(!n) return;
+    const meta = el.querySelector('.ni-meta'); if(meta) meta.textContent = relTime(n.modified);
+  });
+}, 30000);
+
+/* ───────────────────────────────────────────
+   FLUSH BEFORE UNLOAD
+─────────────────────────────────────────── */
+window.addEventListener('beforeunload', ()=>{
+  clearTimeout(saveTimer);
+  commitActiveTab();
+  persist();
+});
+
+/* ───────────────────────────────────────────
+   BOOT
+─────────────────────────────────────────── */
+(function boot(){
+  loadState();
+
+  // Apply persisted settings
+  applyTheme(S.theme);
+  cm.setOption('lineWrapping', S.wrapLines);
+  cm.setOption('lineNumbers',  S.showLines);
+  $('st-wrap-val').textContent  = S.wrapLines ? 'on' : 'off';
+  $('st-lines-val').textContent = S.showLines ? 'on' : 'off';
+
+  renderNotesList();
+
+  if(S.tabs.length>0 && S.activeTabId){
+    renderTabs();
+    loadTabIntoEditor(S.activeTabId);
+  } else {
+    showWelcome();
+    renderTabs();
+  }
+})();
+</script>
+</body>
+</html>
